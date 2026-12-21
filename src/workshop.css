@@ -1,7 +1,6 @@
 /* Training controls stay outside the Teams Rooms surfaces. */
 .boardSpot small{position:absolute;top:calc(100% + 8px);padding:9px 13px;width:230px;border-radius:12px;background:#ffffffef;color:#31314b;box-shadow:0 3px 14px #211d3324;font-size:13px;font-weight:510;line-height:1.45;white-space:normal;pointer-events:none}
 #room:not(.atDoor) .boardSpot small{display:none}
-#boardPage{color:var(--deep);background:#eeedff;font-weight:640;white-space:nowrap}
 #boardCount{font-size:12px;display:flex;align-items:center;font-weight:560;padding:0 9px;white-space:nowrap}
 #surface .micState{display:flex;margin-left:auto}
 #surface .micState[aria-label=Muted]{color:#ffbda7}
@@ -23,7 +22,7 @@
 .handset:after{content:'';position:absolute;left:32%;bottom:8px;height:4px;background:#19191c;width:36%;border-radius:8px}
 .handset.computer{border-radius:13px;min-height:185px}
 .handset.computer:after{display:none}
-.handset>div:first-child{display:flex;align-items:center;font-weight:650;gap:8px;padding:20px 17px 18px;margin:0 -16px 24px;color:#fff;background:#4f4f9d;letter-spacing:-.02em}
+.handset:not(.deviceView)>div:first-child{display:flex;align-items:center;font-weight:650;gap:8px;padding:20px 17px 18px;margin:0 -16px 24px;color:#fff;background:#4f4f9d;letter-spacing:-.02em}
 .handset button,.decision button,.wiring button,.branding button,.fieldGuide{font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 13px;border-radius:9px;background:white;box-shadow:0 1px 5px #24234218;border:1px solid #e6e5f0;color:#3e3a9d;text-align:left;line-height:1.4}
 .handset button:hover,.decision button:hover,.wiring button:enabled:hover,.branding button:hover,.fieldGuide:hover{background:#eeedff}
 .viewfinder{position:relative;background:#14151b;border-radius:10px;overflow:hidden;margin:12px 0}
@@ -93,7 +92,7 @@
  .planner fieldset{margin-bottom:13px}
  .planner .cameraAdd{margin-top:0}
  #boardCount{font-size:11px;padding:0 6px}
- body:has(.boardTools label:not([hidden])) #boardCount,body:has(.boardTools label:not([hidden])) #boardPage{display:none}
+ body:has(.boardTools label:not([hidden])) #boardCount{display:none}
 }
 @media(max-width:620px){
  .personal{display:flex;flex-direction:column-reverse;gap:12px;margin-top:16px}
@@ -101,7 +100,6 @@
  .personalText{width:100%}
  .personalText p{font-size:14px;margin:6px 0}
  .personalText button{padding:4px 0}
- .boardTools button#boardPage{font-size:12px;padding:0 7px;gap:2px}
  body:has(.atBoard) header .roomMenu{font-size:0;gap:0}
  body:has(.atBoard) header .roomMenu .boardLink{font-size:0;gap:0}
  body:has(.atBoard) header .roomMenu>svg{display:block}
@@ -110,7 +108,6 @@
 }
 @media(max-width:375px){
  #boardCount{font-size:10px;padding-inline:3px}
- #boardPage svg{display:none}
  .ports button{font-size:12px;padding:6px}
  .roomHelp button.launch[data-action=tour]{display:none}
 }
@@ -136,3 +133,168 @@
  .remoteBack{padding:8px;font-size:12px}
  .remoteTop #remoteHeading svg{display:none}
 }
+
+/* Calendar, meeting and provider marks are part of the device UI. */
+#surface .platform,.meetingLogo{position:absolute;top:3cqh;right:2cqw;line-height:0}
+#surface .platform svg,.meetingLogo svg{width:max(18px,3cqw);height:auto}
+#surface .platform .zoomLogo{width:max(42px,8cqw);margin-top:.7cqh}
+#surface .calText b{max-width:27cqw}
+#surface .guestCall>.zoomLogo{width:24cqw;height:auto;margin-bottom:2cqh}
+#surface .provider select{background:#191919;border-radius:4px;padding:.65cqh 1cqw;color:#fff;font:inherit;border:1px solid #ffffff3b;height:var(--ctlh)}
+#surface .provider .zoomLogo{width:max(50px,8cqw);height:auto}
+.qrBlock{width:min(19cqh,11cqw);flex-shrink:0}
+.homeInfo .qrBlock small{font-size:1.04cqw;line-height:1.22;background:#18141c77;border-radius:0 0 3px 3px;margin:2px -4px 0;padding:.85cqh 0;text-align:center;letter-spacing:0;font-weight:470}
+.homeInfo span svg{width:1em;height:1em;vertical-align:-.15em;margin-right:.45cqw}
+.homeInfo span.roomNumber{margin-top:1cqh;font-size:.81em}
+#surface .viewHelp{font-size:max(11px,1.37cqw);margin:0 0 2cqh;color:#dedee5}
+#surface .inmain .eventInfo{line-height:1.5}
+#surface .cameraGrid .viewOpt{flex-direction:row-reverse;justify-content:space-between}
+#surface .cameraGrid .viewOpt small,#surface .cameraGrid .choice small{display:block;color:#ccccd2;font-size:max(10px,1.26cqw);font-weight:420;line-height:1.28;margin-top:.4cqh}
+#surface .cameraGrid .choice{height:max(40px,14cqh);display:grid;grid-template-columns:14cqw 1fr;grid-template-rows:1fr 1fr;gap:0 1.8cqw;text-align:center;font-size:1.54cqw}
+#surface .cameraGrid .choice>svg:first-child{grid-row:1;align-self:end;margin:auto auto .6cqh}
+#surface .cameraGrid .choice>div{grid-row:2;align-self:start}
+#surface .cameraGrid .choice small{grid-column:2;grid-row:1/3;text-align:left;font-size:1.38cqw}
+#surface .cameraGrid .choice svg:last-child{display:none}
+#surface .cameraGrid .choice:has(svg+div+small+svg){background:#ffffff10;color:#b1b2ff}
+#surface .cameraGrid .viewOpt{min-height:11cqh}
+@container (max-width:600px) or (max-height:290px){
+ #surface .cameraGrid .choice{display:flex;font-size:12px;height:max(32px,10.5cqh)}
+ #surface .cameraGrid .choice>svg:first-child,#surface .cameraGrid .choice>div{align-self:center;margin:0}
+ #surface .cameraGrid .choice svg:last-child{display:block}
+ #surface .cameraGrid .viewOpt{min-height:31px}
+ #surface .cameraGrid .viewOpt small,#surface .cameraGrid .choice small,#surface .viewHelp,.homeInfo .roomNumber,.homeInfo .qrBlock small,.homeInfo span svg,#surface .inmain .eventInfo{display:none}
+ #surface .platform{right:1.8cqw;top:2.1cqh}
+ #surface .platform .zoomLogo{width:11cqw}
+ #surface .meetingLogo svg{width:15px}
+ #surface .calText b{max-width:30cqw}
+ #surface .calendarUI section:has(.zoomLogo) b{font-size:min(3.64cqw,14px)}
+}
+@container (max-height:218px){
+ .qrBlock{width:30px}
+ #surface .platform{top:1.2cqh}
+}
+
+
+/* Personal Teams clients. The training text sits outside the device. */
+#dialog:has(.computer.deviceView){width:min(870px,96vw)}
+.personal:has(.computer.deviceView){grid-template-columns:1.55fr 1fr}
+.handset.deviceView{padding:0;background:#fff;min-height:0;width:min(296px,100%);justify-self:center}
+.handset.computer.deviceView{width:100%;background:#272526;border-width:5px}
+.deviceView .castWindow,.deviceView .phoneApp{display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative;font-size:13px;font-weight:420;letter-spacing:0;padding:0;margin:0;color:white;background:#292728;min-height:367px;line-height:1.3}
+.deviceView button{font:inherit;line-height:1.3;color:inherit;gap:10px;padding:8px 10px;border:none;border-radius:4px;box-shadow:none;background:none;justify-content:flex-start}
+.deviceView .castWindow button:enabled:hover,.deviceView .iosBroadcast button:enabled:hover{background:#ffffff17}
+.deviceView button:disabled{opacity:.5}
+.deviceView button svg,.deviceView .displayIcon{flex-shrink:0}
+.deviceView small{display:block;color:inherit;font-size:11px;margin-top:3px}
+.castBar{font-size:11px;background:#1f1f1f;text-align:center;padding:4px}
+.castHeader,.teamsHeader{display:flex;align-items:center;font-size:14px;font-weight:600;gap:9px;padding:10px 18px;box-shadow:0 2px 6px #0005}
+.castHeader svg{background:#6264a7;padding:4px;width:25px;height:25px;border-radius:4px}
+.castMain{padding:0 8%;flex:auto}
+.castQuestion{font-size:16px;text-align:center;padding:21px 0 16px}
+.castWindow p{color:#e1e1e1;font-size:12px;line-height:1.45;text-align:center;margin:0 auto 15px}
+.castWindow .castRow{border:1px solid #131313;background:#312f30;margin:6px auto;min-height:58px;padding:9px 13px;border-radius:2px;box-shadow:0 2px 3px #0003}
+.castRow>span,.displayIcon,.teamsHeader span{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#535152;flex-shrink:0}
+.castRow>svg{margin-left:auto;width:17px;color:#ceced3}
+.castRow[aria-pressed=true]>svg{color:#b4b8ff}
+.castRow em{color:#99ce44;font-style:normal}
+.castFoot{padding:15px 20px;display:flex;align-items:center;gap:12px;justify-content:flex-end;font-size:12px}
+.castFoot button{width:auto;min-height:36px}
+.castFoot button.castNext{background:#6264a7;justify-content:center;min-width:76px;font-weight:600}
+.castFoot button:disabled{background:#484848}
+.castWindow .castFoot button.castNext:enabled:hover{background:#7579bc}
+.castFoot .castBack{margin-right:auto;gap:3px;padding:4px}
+.shareTargets{max-width:320px;margin:auto}
+.shareTargets .soundSwitch{font-size:12px;min-height:32px;padding:4px}
+.soundSwitch span{background:#888989;padding:3px;border-radius:12px;width:32px;display:flex}
+.soundSwitch span:before{content:'';border-radius:50%;background:#232324;width:12px;height:12px}
+.soundSwitch[aria-checked=true] span{background:#a5a9ee;justify-content:end}
+.castWindow .sourceSample{display:inline-flex;width:49%;align-items:start;gap:6px;padding:6px 4px;flex-direction:column}
+.miniSlide{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:space-around;gap:6px;background:#f1ede5;border:2px solid #575557;color:#282838;font-size:11px}
+.miniSlide span{color:#6964b5;font-size:1.4em}
+.sourceSample[aria-pressed=true] .miniSlide,.castWindow .deck[aria-pressed=true]{border:2px solid #aeb1fa}
+.castWindow .deck{font-size:12px;min-height:32px}
+.deck:before{content:'P';font-weight:bold;background:#c44724;border-radius:2px;color:#fff;padding:1px 5px}
+.powerpoint{border-top:1px solid #111;margin-top:8px;padding:12px 0 4px}
+.teamsHeader{background:#19191b;padding:6px 10px 6px 16px}
+.teamsHeader .settingsDots{margin-left:auto;width:auto}
+.teamsHeader span{background:#b6cdf3;color:#303445}
+.castMenu{position:absolute;width:60%;right:48px;top:50px;background:#313134;border-radius:4px;padding:8px;box-shadow:0 8px 28px #0008}
+.castMenu>span,.prejoin span{display:flex;align-items:center;gap:10px;padding:10px;color:#b9b9bd}
+.desktopCalendar{font-size:18px;font-weight:600;padding:25px}
+.desktopCalendar div{font-size:13px;background:#414265;border-left:3px solid #9fa4ff;padding:13px;margin:12px 0 0 20px}
+.prejoin{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;flex:auto;padding:12px;gap:10px}
+.prejoin>div:first-child{background:#171717;height:90%;display:grid;place-items:center}
+.prejoin button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #adadff}
+.deviceView .phoneApp{color:#1c1c1e;background:white;min-height:398px;padding:0 13px 22px}
+.phoneApp .statusline,.appHeading,.roomSheet>div:first-child{font-size:12px;display:flex;align-items:center;justify-content:space-between;font-weight:600;padding:10px 6px}
+.appHeading,.roomSheet>div:first-child{position:relative;justify-content:center;border-bottom:1px solid #e6e6e7;font-size:14px;margin:0 -14px;padding:12px 3px}
+.appHeading button{position:absolute;left:8px;width:auto}
+.phoneApp small,.phoneApp p{color:#626264;line-height:1.28}
+.phoneApp>small{margin:12px 6px 6px}
+.mobileChat b{font-size:22px}
+.mobileChat div,.mobileChat span{display:flex;gap:8px;align-items:center;padding:9px;color:#606065}
+.mobileChat div{border-radius:7px;background:#f3f3f4;margin-top:8px}
+.mobileChat span{font-size:14px;border-bottom:1px solid #eee;color:#222;padding:16px 6px}
+.appNav,.moreApps{margin:auto -13px 0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #ddd;font-size:10px;text-align:center}
+.appNav span,.appNav button,.moreApps span,.moreApps button{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;padding:9px 1px}
+.appNav span,.moreApps span{color:#646568}
+.moreApps{grid-template-columns:repeat(4,1fr);border-radius:15px 15px 0 0;background:#f7f7f7;font-size:12px;padding:8px 5px 16px;box-shadow:0 -55px 25px 100px #0003}
+.moreApps button svg{background:#5658a2;color:#fff}
+.moreApps+.appNav{margin-top:0}
+.moreApps svg{padding:9px;background:white;border-radius:6px;width:37px;height:37px;color:#6466b0;box-shadow:0 1px 3px #0001}
+.appNav button,.moreApps button,.moreApps button svg{color:#4d509f}
+.pickRoom{display:grid;justify-items:center;gap:10px;padding:25px 0;font-size:13px;text-align:center;border-bottom:1px solid #eee}
+.pickRoom>svg{width:29px;height:29px}
+.displayIcon{color:white;background:#e39898;width:40px;height:40px}
+.pickRoom .displayIcon{width:82px;height:82px;background:#f3d4d7}
+.pickRoom .displayIcon svg{width:36px;height:36px}
+.project button{padding:11px 6px}
+.phoneApp button:enabled:hover{background:#eeedff}
+.deviceView .iosBroadcast{background:#6a6a6c;color:white;justify-content:center;gap:18px;text-align:center;padding:20px 14px 28px}
+.deviceView .iosBroadcast p{color:white;margin:0;font-size:12px}
+.iosBroadcast>div{background:#222224;padding:16px 0 0;border-radius:22px;overflow:hidden}
+.iosBroadcast b{display:block;margin:6px 0 16px;font-size:14px}
+.iosBroadcast button{border-top:1px solid #ffffff26;border-radius:0}
+.iosBroadcast button.startBroadcast{justify-content:center;font-size:15px}
+.teamsMark{background:#6264a7;padding:3px 7px;border-radius:4px;font-weight:700}
+.statusline button.pillStop{font-size:13px;background:#d62c28;min-height:26px;width:auto;border-radius:20px;color:white}
+.phoneApp .statusline button.pillStop:hover{background:#b12222}
+.phoneApp>.miniSlide{margin-top:50px;font-size:15px}
+.iosBroadcast .stopAlert{background:#f9f9f9;color:#161616}
+.deviceView .stopAlert p{color:#333;padding:0 8px 17px}
+.stopAlert button{border:1px solid #ddd;display:inline-flex;width:50%;justify-content:center;color:#0168c6}
+.phoneApp.roomQR{background:#aeaeae}
+.roomQR .mobileChat{height:66px;overflow:hidden;opacity:.67}
+.roomSheet{background:white;border-radius:14px 14px 0 0;margin:0 -14px -24px;padding:5px 14px 25px}
+.roomSheet:before{content:'';display:block;width:40px;height:4px;border-radius:5px;background:#ddd;margin:0 auto}
+.roomSheet b{display:block;margin:12px 0 8px}
+.roomSheet p{font-size:12px}
+.roomSheet>button,.qrMeeting{border-radius:9px;border:1px solid #e5e5e8;box-shadow:0 1px 4px #0001;margin:7px 0}
+.qrMeeting{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;background:#595bc1;color:white}
+.qrMeeting>span:first-child{border-left:4px solid white;padding:4px 8px}
+.qrMeeting>span+span{font-size:9px;text-align:center}
+.qrMeeting button{background:#33367c;min-height:34px;font-size:13px;justify-content:center;margin-bottom:4px}
+.phoneApp .qrMeeting button:hover{background:#262458}
+.qrMeeting small{color:white}
+@media(max-width:620px){
+ .castFoot{padding:12px 8px;gap:4px;font-size:11px}
+ .castMain{padding:0 4%}
+ .deviceView .castWindow{font-size:12px}
+ .castQuestion{font-size:15px}
+ .miniSlide span{display:none}
+}
+@media(max-height:500px){
+ .deviceView .castWindow,.deviceView .phoneApp{min-height:280px}
+ .castQuestion,.pickRoom{padding:9px 0}
+}
+
+
+.scenarioSources{border-top:1px solid #e6e5ee;margin-top:16px;padding:13px 0}
+.scenarioSources summary{font-weight:600;cursor:pointer;color:var(--deep);font-size:14px}
+.scenarioSources p{font-size:14px}
+.scenarioSources div{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.scenarioSources button{color:var(--deep);background:#ededfc;border-radius:6px;padding:10px;font-size:13px;text-align:left}
+.scenarioSources button:hover{background:#dadcf5}
+.scenarioSources a{font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.scenarioSources a svg{width:16px;height:16px;flex-shrink:0}
+.sourceImage .text-btn{display:flex;margin-top:12px}

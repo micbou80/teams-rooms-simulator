@@ -1,3 +1,4 @@
+import {scenarioSources} from './sources'
 import {assets,smallIcons as icons} from './pack'
 
 // IDs match the whiteboard so a brief can open directly at the current task.
@@ -19,16 +20,17 @@ const guidance=[
  ['Verify local display and presentation paths before handing over a room.','Follow the device wiring diagram. Distinguish HDMI output to the display from HDMI capture for the laptop. Check power, LAN, camera, audio and console links.'],
  ['Keep the gallery visible and reduce remote noise.','Use a role with mute permissions. Mute all affects other current participants. They may unmute themselves. The room mic is separate.']
 ]
-export function showBrief({dialog,modal,lessons,lesson}){
+export function showBrief({dialog,modal,lessons,lesson,expand}){
  const selected=Number.isInteger(lesson)?lesson:0
  modal('Features & requirements',`<div class="brief"><label>Choose a scenario<select>${lessons.map((l,i)=>`<option value="${i}" ${i===selected?'selected':''}>${l.title}</option>`).join('')}</select></label><article aria-live="polite"></article>
  <div class="actions"><button class="secondary" data-action="planner">Room planner</button><button class="primary" data-action="close">Done</button></div></div>`)
  const select=dialog.querySelector('select')
  select.onchange=()=>{
    const [benefit,needs]=guidance[select.value]
-   dialog.querySelector('article').innerHTML=`<h3>${icons.Target} What it helps you do</h3><p>${benefit}</p><h3>${icons.ListChecks} What to set up</h3><p>${needs}</p>`
+   dialog.querySelector('article').innerHTML=`<h3>${icons.Target} What it helps you do</h3><p>${benefit}</p><h3>${icons.ListChecks} What to set up</h3><p>${needs}</p>${scenarioSources(+select.value)}`
  }
  select.onchange()
+ if(expand){const panel=dialog.querySelector('.scenarioSources');panel.open=true;panel.scrollIntoView({block:'nearest'})}
 }
 
 export function savePNG(canvas,name){

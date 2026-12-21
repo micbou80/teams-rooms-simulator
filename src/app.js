@@ -1,3 +1,5 @@
+import {official,links} from './sources'
+import {calendarIcon,zoomLogo,guestEvent} from './providers'
 import {personalDevice,connections,guestChoice,guestConsole} from './practice'
 import {openPlanner,showBrief,savePNG,logoOnWall} from './planner'
 import {handwritten} from './marker'
@@ -13,7 +15,6 @@ let page='room',tour=-1,dev=null,labels=true,tipTimer=null,lesson=null
 let saved={}
 try{saved=JSON.parse(localStorage.getItem('oresund1'))||{}}catch{}
 let done=new Set(saved.done||[])
-let boardPage=0
 function progress(){
  $('#boardCount').textContent=done.size+' / '+lessons.length+' done'
  $('.boardSpot small').hidden=done.size>0
@@ -135,7 +136,7 @@ document.addEventListener('click',e=>{
 
 const devices={
  touch:{title:'Touch console',icon:'Tablet',view:'table',summary:'The touch console is where you run the meeting. Find the room’s calendar on the right and controls for new meetings on the left.',hint:'If your meeting is on the calendar, tap Join. If it’s missing, check the room name or use Join with an ID.',action:'Try the console',lesson:0},
- display:{title:'Front display',icon:'Monitor',view:'front',summary:'The wall display shows the room schedule before a meeting. During a call it shows people and shared content. Use the table console to control it.',hint:'Choose Scan the room QR code under More tasks to practise with a simulated phone.',action:'Try a layout',lesson:3},
+ display:{title:'Front display',icon:'Monitor',view:'front',summary:'The wall display shows the room schedule before a meeting. During a call it shows people and shared content. Use the table console to control it.',hint:'Choose Scan the room QR code on the whiteboard to practise with a simulated phone.',action:'Try a layout',lesson:3},
  video:{title:'Video bar',icon:'Video',view:'bar',summary:'The bar below the display has a camera, speakers and built-in microphones. Leave a clear line of sight from the camera to every seat.',hint:'Check the camera view before the meeting. Turn the camera off for the whole room using Camera. This does not mute the microphone.',action:'Practice camera controls',lesson:1},
 }
 const sequence=['touch','display','video']
@@ -219,7 +220,7 @@ for(const [title,icon,steps] of [
  ['Cast from a laptop','Laptop',[['laptop','Send a window to the room.'],['endCast','End casting on the laptop.']]],
  ['Cast from a phone','Smartphone',[['phoneCast','Share your phone screen.'],['endCast','Stop sharing on the phone.']]],
  ['Scan the room QR code','QrCode',[['scan','Join from your phone calendar.'],['leave','Leave from the room.']]],
- ['Join a guest meeting','Video',[['guestJoin','Tap Join for the Zoom meeting.'],['leave','Leave the guest meeting.'],['byod','Choose how to share content.']]],
+ ['Join a Zoom guest meeting','Video',[['guestJoin','Tap Join for Partner review with the Zoom logo.'],['leave','Leave the guest meeting.'],['byod','Choose how to share content.']]],
  ['Connect the room cables','Plug',[['wire','Connect the room equipment.'],['shareMenu','Present over HDMI.'],['stop','End local sharing.'],['unplug','Disconnect the laptop.']]],
  ['Manage the gallery','LayoutGrid',[['hide','Hide the room preview.'],['show','Restore the preview.'],['muteAll','Mute the other participants.'],['chat','Read the meeting chat.'],['leave','Leave the meeting.']]]
 ]){
@@ -227,7 +228,7 @@ for(const [title,icon,steps] of [
 }
 progress()
 const guideItems=[
- ['ListChecks','Which features does this simulator cover?','Walk to the whiteboard to choose a task. Use More tasks for casting, QR join, guest meetings, cabling and the gallery. Select a task, then go to the table and use the touch console. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
+ ['ListChecks','Which features does this simulator cover?','Select any of the 16 handwritten tasks on the whiteboard to move to the console. Try casting, QR join, guest meetings, cabling or gallery controls. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
  ['Monitor','What can I see as a remote attendee?','During a meeting, open Training tools → Remote view. Right-click the room video to hide its panorama or turn off IntelliFrame just for yourself. The simulator also offers a People Labels comparison. In Teams, names depend on the room settings, invitation and enrollment. A participant without a matching profile can appear as a number.',String(remoteLesson)],
  ['UserPlus','How do I manage people in a meeting?','Choose a name on the console. Pin for me changes only this room’s view. Unpin to restore the gallery. If your role allows, you can remove a participant. To invite someone, type their name, select it, then choose Request to join. Search for Mia in the practice room.','8'],
  ['LayoutGrid','Why is Large gallery unavailable?','Large gallery needs at least nine people with their cameras on. This single-display practice room has four remote video participants. During a presentation, use View → Focus on content to hide the gallery.','3'],
@@ -309,31 +310,12 @@ function closeDevice(reset=true){
  device.hidden=true;tour=-1;dev=null;root.classList.remove('inspecting')
  room.setFocus(null);if(reset)room.go()
 }
-const official=[
- ['Console home','mtrwtouchscreenhome',0],
- ['Meeting controls','notes-button-on-ubar',1],
- ['Search for a person','searchname2',0],
- ['Request to join','searchname3',0],
- ['Sharing from HDMI','presentcontentcamera',0],
- ['View settings','mtr-display',0],
- ['One-to-one video','mtrw-original-png',0],
- ['Gallery','mtr-gallery',0],
- ['Camera settings','intelliframecamerasettings',2],
- ['Personal recognition settings','recognition-settings',3],
- ['Meeting notes','notes-panel-front-of-room',1],
- ['Facilitator in chat','facilitator-in-chat',1],
- ['Take notes from the home screen','room-console-homescreen',1],
- ['In-person notes','offline-meeting-facilitator-notes-panel',1],
- ['Recap on a personal device','desktop-recap-notes',1]
-]
-const support='https://support.microsoft.com/en-us/teams/calls-devices/'
-const links=[support+'microsoft-teams-rooms-windows','https://learn.microsoft.com/en-us/microsoftteams/rooms/facilitator-teams-rooms',support+'enhance-hybrid-meetings-with-microsoft-intelliframe-for-teams-rooms',support+'create-your-microsoft-teams-recognition-profile']
 function references(){
- return '<details class="evidence"><summary>'+I('Monitor')+'Compare with Microsoft screenshots'+I('ChevronDown')+'</summary><p>These are published Microsoft examples. Select one to enlarge it. The practice room uses simulated content, a single display and an HDMI cable. Your controls depend on software version, equipment, licensing and policy.</p><p>The console is an interactive reconstruction. Some layouts, including ID entry, dialing and saving in-person notes, are based on documented actions without a matching screenshot. Guidance and fictional recognition profiles belong to the simulator.</p><div class="refs">'+official.map(([title,img],i)=>'<button data-ref="'+i+'"><img loading="lazy" src="'+assets[img]+'" alt="">'+title+'</button>').join('')+'</div></details>'
+ return '<details class="evidence"><summary>'+I('Monitor')+'Compare with Microsoft screenshots'+I('ChevronDown')+'</summary><p>Select a published example to enlarge it. For screenshots by task, use the information button next to a scenario. The practice room uses simulated content, a single display and an HDMI cable. Your controls depend on software version, equipment, licensing and policy.</p><p>The console is an interactive reconstruction. Some layouts, including ID entry, dialing and saving in-person notes, are based on documented actions without a matching screenshot. Guidance and fictional recognition profiles belong to the simulator.</p><div class="refs">'+official.map(([title,img],i)=>'<button data-ref="'+i+'"><img loading="lazy" src="'+assets[img]+'" alt="">'+title+'</button>').join('')+'</div></details>'
 }
-function reference(i){
+function reference(i,scenario){
  const [title,img,link]=official[i]
- modal(title,'<div class="sourceImage"><img src="'+assets[img]+'" alt="'+title+'"><a href="'+links[link]+'" rel="noopener" target="_blank">Source · Microsoft '+(link===1?'Learn':'Support')+' '+I('ArrowUpRight')+'</a></div>')
+ modal(title,'<div class="sourceImage"><img src="'+assets[img]+'" alt="'+title+'"><a href="'+links[link]+'" rel="noopener" target="_blank">Source · Microsoft '+(links[link].includes('learn.microsoft.com')?'Learn':'Support')+' '+I('ArrowUpRight')+'</a>'+(scenario===undefined?'':'<button class="text-btn" data-action="brief" data-return="'+scenario+'">Back to scenario details</button>')+'</div>')
 }
 
 function showGuide(){
@@ -361,7 +343,7 @@ function showLessons(){
     return '<li><button class="scenario'+(passed?' passed':'')+(here?' here':'')+'" data-lesson="'+i+'" aria-description="'+l.intro+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
       handwritten(l.title,row,passed)+'</button></li>'
   }
-  learn.style.setProperty('--rows',10)
+  learn.style.setProperty('--rows',Math.ceil(lessons.length/2))
   learn.innerHTML='<span class="progress"></span><ul class="checklist">'+plan.flat().map(task).join('')+
     '</ul><p class="noPicks" hidden>Try “join”, “notes” or “HDMI”.</p>'
   progress()
@@ -371,19 +353,13 @@ function showLessons(){
 query.oninput=()=>{
   const parts=query.value.toLowerCase().trim().split(/\s+/)
   let count=0
-  const searching=!!query.value.trim()
-  const rows=$$('.scenario',learn)
-  for(const [index,b] of rows.entries()){
+  // Keep the writing in place as search highlights matching tasks.
+  for(const b of $$('.scenario',learn)){
     const i=+b.dataset.lesson
     const text=[lessons[i].title,keywords[i],topics[plan.findIndex(g=>g.includes(i))]].join(' ').toLowerCase()
-    const matches=parts.every(q=>text.includes(q))
-    b.disabled=!matches
-    b.parentNode.hidden=searching?!matches:Math.floor(index/10)!==boardPage
-    if(!b.parentNode.hidden)count++
+    b.disabled=!parts.every(q=>text.includes(q))
+    if(!b.disabled)count++
   }
-  learn.style.setProperty('--rows',searching?Math.max(7,count):boardPage?7:10)
-  $('#boardPage').innerHTML=boardPage?I('ChevronLeft')+'First 10':'More tasks'+I('ChevronRight')
-  $('#boardPage').hidden=searching
   $('.noPicks',learn).hidden=!!count
 }
 find.onclick=()=>{find.hidden=true;searchBox.hidden=false;query.focus()}
@@ -394,7 +370,7 @@ function clearFilter(){
 }
 $('button',searchBox).onclick=()=>{clearFilter();find.focus()}
 query.onkeydown=e=>{
-  if(e.key==='Enter')$('li:not([hidden]) .scenario:enabled',learn)?.click()
+  if(e.key==='Enter')$('.scenario:enabled',learn)?.click()
   if(e.key==='Escape'){e.stopPropagation();clearFilter();find.focus()}
 }
 function boardMode(name){
@@ -406,10 +382,7 @@ function boardMode(name){
   const label=at?'Back to room':'Go to scenario whiteboard'
   $('.roomMenu').setAttribute('aria-label',label)
   $('.roomMenu').title=label
-  if(at){
-    if(inLesson())boardPage=+(lesson>=10)
-    showLessons()
-  }
+  if(at)showLessons()
 }
 function toBoard(){
   if(dialog.open)dialog.close()
@@ -594,13 +567,13 @@ const homeKeys=[
 function roomTime(){return lesson===12?'8:55 AM':'8:41 AM'}
 function homeScreen(){
  const guest=state.guestInvite
- const subject=guest?'Partner review · Zoom':'Weekly Sync'
+ const subject=guest?'Partner review':'Weekly Sync'
  const time=roomTime()
  return '<div class="homeUI" style="background-image:linear-gradient(100deg,#18132652,#1012260d),url('+assets.backdrop+')">'+
- '<div class="homeLeft"><div class="homeInfo"><div class="sampleQR" title="Sample QR code for illustration"><img alt="Sample QR code" src="'+assets.touch+'"></div>'+
- '<div><small>MONDAY, JUNE 12</small><strong>'+time+'</strong><span>Conf Room Rainier</span></div>'+(brand.logo?'<img class="brandMark" alt="Customer logo" src="'+brand.logo.src+'">':'')+'</div>'+
+ '<div class="homeLeft"><div class="homeInfo"><div class="qrBlock"><div class="sampleQR" title="Sample QR code for illustration"><img alt="Sample QR code" src="'+assets.touch+'"></div><small>Join your meeting<br>with this room</small></div>'+
+ '<div><small>MONDAY, JUNE 12</small><strong>'+time+'</strong><span>'+I('Monitor')+' Conf Room Rainier</span><span class="roomNumber">'+I('Grid2X2')+' 555-123-4567</span></div>'+(brand.logo?'<img class="brandMark" alt="Customer logo" src="'+brand.logo.src+'">':'')+'</div>'+
  '<div class="homeGrid">'+homeKeys.map(([key,label,icon])=>'<button data-sim="'+(key==='shareMenu'&&state.share?'stop':key)+'"><span>'+I(key==='shareMenu'&&state.share?'ScreenShareOff':icon)+'</span>'+(key==='shareMenu'&&state.share?'Stop sharing':label)+'</button>').join('')+'</div></div>'+
- '<div class="calendarUI"><section><div class="calText"><b>'+subject+'</b><span>9:00 AM – 10:00 AM</span><span>Aaron Buxton</span></div><button class="joinNow" data-sim="'+(guest?'guestJoin':'join')+'" aria-label="Join '+subject+'">Join</button></section>'+
+ '<div class="calendarUI"><section>'+calendarIcon(guest)+'<div class="calText"><b>'+subject+'</b><span>9:00 AM – 10:00 AM</span><span>Aaron Buxton</span></div><button class="joinNow" data-sim="'+(guest?'guestJoin':'join')+'" aria-label="Join '+subject+(guest?' on Zoom':'')+'">Join</button></section>'+
  '<button data-sim="scrum"><span><b>Daily SCRUM</b><small>10:00 AM – 11:00 AM</small></span>'+I('ChevronRight')+'</button>'+
  '<button disabled><span><b>Available</b><small>11:00 AM – 12:00 PM</small></span></button>'+
  '<button data-sim="quarter"><span><b>Quarter Review</b><small>12:00 PM – 1:00 PM</small></span>'+I('ChevronRight')+'</button></div>'+
@@ -646,7 +619,7 @@ function simButton(id,name,icon,cl=''){
 }
 function inMeeting(){
  let s=state
- return '<div class="inmeeting"><div class="inmain"><strong>'+roomTime()+'</strong><small>Conf Room Rainier</small><h2>'+s.title+'</h2><p class="idtext">'+I('Hash')+' Meeting ID: &nbsp;123 456 7890</p></div>'+roster()+
+ return '<div class="inmeeting"><div class="inmain"><div class="meetingLogo">'+$('.roomMenu svg').outerHTML+'</div><strong>'+roomTime()+'</strong><small>Conf Room Rainier</small><h2>'+s.title+'</h2>'+(scheduled()?'<p class="eventInfo">9:00 AM – 10:00 AM<br>Aaron Buxton</p>':'')+'<p class="idtext">'+I('Hash')+' Meeting ID: &nbsp;123 456 7890</p></div>'+roster()+
  '<div class="meetingbar">'+simButton('layout','View','LayoutGrid')+'<span class="clock">'+clock(elapsed())+'</span><div class="spacer"></div>'+
  simButton('chat',s.chat?'Hide chat':'Show chat','MessageSquare',s.chat?'on':'')+simButton('hand',s.raised?'Lower hand':'Raise hand','Hand',s.raised?'on':'')+
  simButton('react','Reactions','Smile')+(scheduled()?simButton('notes',s.notes?'Hide meeting notes':'Meeting notes','NotebookText',s.notes?'on':''):'')+simButton('more','More','Ellipsis')+
@@ -663,8 +636,12 @@ function menuBody(){
  const opt=(key,name,on,disabled=false)=>'<button data-sim="'+key+'" class="viewOpt" aria-pressed="'+on+'" '+(disabled?'disabled':'')+'><span></span>'+name+'</button>'
  const pop=(cl,body)=>'<div class="popmask"><section class="pop '+cl+'">'+simButton('dismiss','Close console menu','X','closeMenu')+body+'</section></div>'
  switch(menu){
- case 'layout':return pop('viewMenu','<div>'+choice('gallery','LayoutGrid','Gallery',s.layout==='Gallery')+choice('large','Grid2X2','Large gallery',false,true)+choice('front','PanelTop','Front row',s.layout==='Front row')+(s.share?choice('focus','Presentation','Focus on content',s.layout==='Focus'):'')+'</div><div><h3>Customize your view</h3>'+opt('priority','Prioritize video',s.priority)+opt('hide','Hide me',s.hide)+opt('chat','Chat',s.chat)+'</div>')
- case 'cameraSettings':return pop('cameraMenu','<h3>Camera settings</h3><div class="cameraGrid"><div>'+cameraFeed()+'<small>Source</small><div class="oneCam">Camera 1</div>'+opt('recognize','People recognition',policies.face)+opt('farEnd','Far-end camera control',false,true)+'</div><div>'+opt('enhance','Enhanced Framing',s.enhanced)+choice('frame','LayoutGrid','IntelliFrame',s.frame,s.enhanced===false)+choice('group','Users','Group framing',!s.frame&&!s.activeSpeaker&&s.enhanced,!s.enhanced)+choice('speakerFocus','User','Active speaker',s.activeSpeaker,!s.enhanced)+'</div></div>')
+ case 'layout':return pop('viewMenu','<div>'+choice('gallery','LayoutGrid','Gallery',s.layout==='Gallery')+choice('large','Grid2X2','Large gallery',false,true)+choice('front','PanelTop','Front row',s.layout==='Front row')+(s.share?choice('focus','Presentation','Focus on content',s.layout==='Focus'):'')+'</div><div><h3>Customize your view</h3><div class="viewHelp">Choose what and how content is shown in the meeting room.</div>'+opt('priority','Prioritize video',s.priority)+opt('hide','Hide me',s.hide)+opt('chat','Chat',s.chat)+'</div>')
+ case 'cameraSettings':{
+   const toggle=(key,name,on,hint,disabled=false)=>opt(key,'<div>'+name+'<small>'+hint+'</small></div>',on,disabled)
+   const frame=(key,icon,name,on,hint)=>choice(key,icon,'<div>'+name+'</div><small>'+hint+'</small>',on,!s.enhanced)
+   return pop('cameraMenu','<h3>Camera settings</h3><div class="cameraGrid"><div>'+cameraFeed()+'<small>Source</small><div class="oneCam">Camera 1</div>'+toggle('recognize','People recognition',policies.face,'Use provided biometrics to recognize and label in-room attendees.')+toggle('farEnd','Far-end camera control',false,'Remote meeting participants can control the camera view.',true)+'</div><div>'+toggle('enhance','Enhanced Framing',s.enhanced,'Enhance focus and framing of in-room attendees.')+frame('frame','LayoutGrid','IntelliFrame',s.frame,'Enhance focus and framing of in-room attendees.')+frame('group','Users','Group framing',!s.frame&&!s.activeSpeaker&&s.enhanced,'Automatically center and focus on everyone in the room.')+frame('speakerFocus','User','Active speaker',s.activeSpeaker,'Automatically center and focus on the person talking.')+'</div></div>')
+ }
  case 'shareMenu':return pop('sharePicker','<h3>'+(s.joined?'Share in the meeting':'Share')+'</h3><button data-sim="source" '+(!s.cable?'disabled':'')+' aria-pressed="'+s.source+'"><span>'+I('MonitorUp')+'HDMI '+(s.cable?'connected':'disconnected')+'</span><strong>Connected device</strong><small>Share content with HDMI</small></button><div class="shareFooter"><button class="doJoin" data-sim="share" '+(!s.cable||!s.source?'disabled':'')+'>Share</button></div>')
  case 'request':return pop('contactMenu','<div class="person">'+pill(s.selected)+people[s.selected]+'</div>'+choice('requestJoin','UserPlus','Request to join'))
  case 'member':case 'self':{
@@ -703,7 +680,7 @@ function consoleOptions(pop,choice){
  const form=(cls,title,body)=>pop('deviceForm '+cls,'<h3>'+title+'</h3>'+body)
  switch(menu){
  case 'id':return form('joinById','Join with an ID',
-   '<form id="joinId" novalidate autocomplete="off"><div class="provider"><span class="teamsLogo">'+$('.roomMenu svg').outerHTML+'</span>Microsoft Teams</div>'+
+   '<form id="joinId" novalidate autocomplete="off"><div class="provider"><span class="teamsLogo" aria-hidden="true"></span><select id="meetingProvider" aria-label="Meeting platform"><option value="teams">Microsoft Teams</option><option value="zoom">Zoom</option></select></div>'+
    '<div class="joinFields"><label>Meeting ID<input id="meetingId" inputmode="numeric" maxlength="16" spellcheck="false" autocomplete="off" required></label>'+
    '<label>Passcode<input id="passcode" maxlength="16" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required></label></div>'+
    footer(deviceButton('dismiss','Cancel',false,'type="button"')+deviceButton('idJoin','Join',true,'type="submit"'))+'</form>')
@@ -754,6 +731,11 @@ function setupConsole(){
  const form=$('#joinId')
  if(form){
     const id=$('#meetingId'),pin=$('#passcode')
+    const provider=$('#meetingProvider')
+    provider.value=s.provider||'teams'
+    const showPlatform=()=>$('.teamsLogo',form).innerHTML=provider.value==='zoom'?zoomLogo:$('.roomMenu svg').outerHTML
+    provider.onchange=()=>{s.provider=provider.value;showPlatform()}
+    showPlatform()
     id.value=s.idValue||'';pin.value=s.pinValue||''
     const guideFields=()=>{
       if(!inLesson()||lessons[lesson].steps[idx]?.[0]!=='idJoin')return
@@ -777,6 +759,7 @@ function setupConsole(){
       e.preventDefault()
       if(id.value.replace(/\s/g,'')!=='1234567890')return invalid(id,'Enter the sample ID 123 456 7890.')
       if(pin.value.trim()!=='Room07')return invalid(pin,'Use Room07 with a capital R and a zero.')
+      if(provider.value==='zoom')return joinZoom('idJoin')
       join('idJoin','Project review')
     }
  }
@@ -876,12 +859,7 @@ function paintDisplay(canvas,s=state){
      box(173,68,162,43,'#79554f',4)
      text('8:55 AM',177,100,30,'white','left',640)
    }
-   if(s.guestInvite){
-     box(633,98,277,171,'#18363f',6)
-     text('Partner review',647,128,20,'white','left',630)
-     text('9:00 AM – 10:00 AM',647,155,15)
-     text('Zoom',647,187,17,'#b3d4ff')
-   }
+   if(s.guestInvite)guestEvent(ctx,text)
    if(brand.logo)logoOnWall(ctx,brand.logo)
    emblem(480,500,24)
    text('Take notes with Facilitator',480,527,11,'#fff','center')
@@ -1288,6 +1266,11 @@ function join(action,name,peopleIds=[0,1,2,3]){
  menu=''
  check(action,'Connected to '+name+'.')
 }
+function joinZoom(action){
+ connect('Partner review',[0,1,2,3],true,false,true)
+ menu=''
+ check(action)
+}
 function finish(action,save=true){
  sound.stop()
  let s=state
@@ -1306,28 +1289,37 @@ function simulate(action){
  if(action==='byod')return guestChoice({dialog,modal,finish:check})
  if(['laptop','phoneCast','scan','prepare','followUp','endCast','shareLaptop','sharePhone'].includes(action)){
     const cast=state.cast
-    return personalDevice({dialog,modal,mode:action,cast,recap,wall,finish:mode=>{
+    const practice=(mode,paired=false)=>personalDevice({dialog,modal,mode,cast,recap,wall,paired,finish:(mode,choice)=>{
        menu=''
+       if(mode==='qrMeet'||mode==='qrCast'){
+          lesson='free';complete=false
+          if(mode==='qrMeet')return join('meet','Meeting with Conf Room Rainier',[])
+          renderPractice()
+          return practice('phoneCast',true)
+       }
        if(mode==='scan'){
           join('scan','Weekly Sync')
           toast('Room connected. Your phone joined in companion mode.')
           return
        }
        if(mode==='endCast'){
+          if(cast==='laptop'&&state.joined)return finish('endCast')
           state.cast=null;state.share=false
           if(state.layout==='Focus')state.layout='Gallery'
        }else if(['laptop','phoneCast','shareLaptop','sharePhone'].includes(mode)){
+          if(mode==='laptop'&&choice.join)connect('Weekly Sync',[0,1,2,3],true)
           state.cast=mode;state.share=true
        }
        check(mode)
     }})
+    return practice(action)
  }
  if(complete){lesson='free';complete=false}
  let s=state
  
  if(action==='dismiss'){
     if(menu==='call')s.number=''
-    if(menu==='id'){s.idValue='';s.pinValue=''}
+    if(menu==='id'){s.idValue='';s.pinValue='';s.provider='teams'}
     menu='';flash='';renderPractice();return
  }
  if(action==='report'||action==='feedback'){
@@ -1345,11 +1337,7 @@ function simulate(action){
     }
  }
  if(s.cast&&!s.joined&&['join','meet','call','take','id'].includes(action))return simulate('endCast')
- if(action==='guestJoin'){
-    connect('Partner review',[0,1,2,3],true,false,true)
-    menu=''
-    return check('guestJoin')
- }
+ if(action==='guestJoin')return joinZoom(action)
  if(action==='join')return join('join','Weekly Sync')
  if(action==='meet')return join('meet','Meeting with Conf Room Rainier',[])
  if(/^member/.test(action)){s.selected=+action.slice(-1);menu='member';renderPractice();return}
@@ -1467,7 +1455,7 @@ function simulate(action){
 }
 
 function handle(d,b){
- if(d.ref!==undefined)return reference(+d.ref)
+ if(d.ref!==undefined)return reference(+d.ref,d.scenario)
  if(d.detour){dialog.close();lesson='free';menu='';complete=false;return simulate(d.detour)}
  if(d.sim)return simulate(d.sim)
  if(d.lesson!==undefined)return b.closest('#learn')?choose(+d.lesson):begin(d.lesson)
@@ -1477,7 +1465,7 @@ function handle(d,b){
    closePanel()
    openPlanner({dialog,modal,brand,wall,paintDisplay,defaults,refresh:renderPractice,context:state,guest:state.guest||state.guestInvite})
    break
- case 'brief':showBrief({modal,dialog,lessons,lesson});break
+ case 'brief':showBrief({modal,dialog,lessons,lesson:d.return===undefined?lesson:+d.return,expand:d.return!==undefined});break
  case 'roomRecognition':
    policies[d.feature]=!policies[d.feature]
    renderPractice()
@@ -1530,7 +1518,6 @@ function handle(d,b){
  case 'back':toBoard();break
  case 'restart':begin(lesson);break
  
- case 'boardPage':boardPage=1-boardPage;clearFilter();showLessons();room.request();break
  case 'clearProgress':modal('Reset scenario progress?','<p>This clears your completed scenarios on this browser.</p><div class="actions">'+button('close','Cancel','','secondary')+button('confirmReset','Reset progress')+'</div>');break
  case 'confirmReset':dialog.close();done.clear();showLessons();room.request();break
  case 'enlarge':modal('Front display','<div class="big-monitor"><canvas id="wallDetail"></canvas></div><div class="actions">'+button('capture','Save display PNG','Camera')+'</div>');copyDisplay();break

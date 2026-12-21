@@ -3,7 +3,28 @@ Teams Rooms Simulator • Windows • Single front-of-room display
 
 The interactive scenes are reconstructions of selected Teams Rooms on Windows workflows. Microsoft publishes different screen examples for different builds and configurations. The simulator combines a calendar-based home screen, a QR example and the preview entry point for in-person notes. It assumes a Teams Rooms Pro configuration with compatible camera and microphone, one HDMI input and a single display. Approval, hardware, language, release channel and licensing can all change what appears. This is a documentation review and offline simulation test. It is not a hardware certification or a complete Teams client.
 
-In Quick guide, open Compare with Microsoft screenshots for 15 published examples. These reference images are separate from the interactive reconstructions. The trainer uses its own fictional room session and participants, responsive sizing, icons, simulated arrival times and a shortened discussion. The toolbar wraps on small screens. The handwritten checklist on the physical whiteboard, short hints, yellow outlines and Training tools are simulator controls. The board is a way to choose a lesson. It is separate from the Microsoft Whiteboard app. The interactive console stays on the table and drives the single wall display.
+Open Quick guide → Compare with Microsoft screenshots for 32 published examples. During a task, select the information button next to the scenario title, then Microsoft screenshots and guidance. The image titles in each section link to enlarged examples with their original Microsoft sources. These reference images are separate from the interactive reconstructions. The trainer uses its own fictional room session and participants, responsive sizing, icons, simulated arrival times and a shortened discussion. The toolbar wraps on small screens. The handwritten checklist on the physical whiteboard, short hints, yellow outlines and Training tools are simulator controls. The board is a way to choose a lesson. It is separate from the Microsoft Whiteboard app. The interactive console stays on the table and drives the single wall display.
+
+What was checked, in whiteboard order
+
+The entries below name the Microsoft examples in Quick guide. When an exact screen was unavailable, the entry describes what the documentation confirms and what the simulator illustrates.
+
+ 1. Join a scheduled meeting — Console home, Scheduled meeting and roster, Gallery. The calendar shows the meeting platform, organizer and time. The notes shortcut comes from the Facilitator preview.
+ 2. Join with a meeting ID — Console home shows the # key. The Windows guide and release notes confirm Teams by default and optional Zoom. The selector and sample form are reconstructed.
+ 3. Start an instant meeting — Console home, Search for a person, Request to join and One-to-one video. The directory uses sample names.
+ 4. Use the mic and camera — Meeting controls and Scheduled meeting and roster. Room mic, camera, speaker volume and roster mute indicators are separate.
+ 5. Share a laptop with HDMI — Sharing from HDMI. The simulated kit has no content camera. A sample presentation represents the input.
+ 6. Change the meeting layout — View settings, Gallery and One-to-one video. Microsoft’s older screenshot includes Together mode. Current Windows release notes deprecate it. Front row is modeled from the Windows guide.
+ 7. Use Facilitator — Meeting controls, Facilitator agenda timer, Meeting notes, Facilitator in chat and Recap on a personal device. The phone agenda and follow-up are practice summaries. The published recap is from desktop Teams.
+ 8. Try voice and face recognition — Camera settings, Personal recognition settings, Enrolled recognition profiles and Remote IntelliFrame with identity. The trainer’s profile switches simulate changes made outside the room.
+ 9. Try People Labels remotely — Remote IntelliFrame with identity and Remote view of the room. Desktop framing options follow Microsoft’s IntelliFrame instructions. The People Labels switch is a teaching aid.
+10. Take notes in person — Take notes from the home screen, Take notes on the front display, In-person notes and Recap on a personal device. Consent and save prompts follow the preview documentation.
+11. Cast from a laptop — Find a nearby display, Just cast or Cast and join, Choose what to cast. Discovery, source selection and ending the session are simulated. The sample screen, window and slide deck show the same silent presentation.
+12. Cast from a phone — Find Cast in the mobile app, Find a room on a phone, Project my screen, Select Teams in iOS and Stop mobile casting. The example uses iOS. System prompts vary by release.
+13. Scan the room QR code — Room QR code on the display and Join with room on a phone. The camera step uses the room image. The Teams sheet shows a meeting starting in five minutes.
+14. Join a Zoom guest meeting — Console home shows the calendar structure. Microsoft Learn confirms the platform indicator and third-party join paths. An exact current Windows Zoom screenshot was unavailable. The Zoom wordmark placement and restricted web meeting controls are illustrative. BYOD is a training question.
+15. Connect the room cables — The matching exercise is an installer lesson. Sharing from HDMI is the reference for the resulting input. Consult the manufacturer’s port diagram for a specific kit.
+16. Manage the gallery — Gallery, One-to-one video, View settings and Scheduled meeting and roster. The room preview, chat, Hide me and Mute all can be tried together. The simulator assumes presenter permissions.
 
 Joining and starting meetings
 
@@ -22,9 +43,9 @@ Meetings and sharing
 Personal devices, guest join and room design
 
 • The personal device prompts teach documented actions. The phone, laptop, installer, planning and provider views are simplified training illustrations. No actual code scanning, Bluetooth discovery, device pairing, screen broadcast, Zoom session, switch to laptop hardware or platform administration takes place.
-• Desktop practice uses Just cast. The mobile example uses iOS Screen Broadcast. In a call, the personal device joins with audio off and uses presenter permissions. An actual broadcast may expose notifications.
+• Desktop practice offers Just cast or Cast and join. End meeting on the laptop ends the sample session on both devices. The mobile example uses iOS Screen Broadcast. In a call, the personal device joins with audio off and uses presenter permissions. An actual broadcast may expose notifications.
 • QR practice assumes a meeting within ten minutes and automatic invitation acceptance within two minutes. A different configuration or timeout may require Accept on the room device.
-• The guest meeting uses the one-touch Zoom calendar path. Direct Guest Join uses WebRTC with one front display and no outbound HDMI sharing. Third-party providers control their own interface. Cross-platform SIP and native desktop clients have different capabilities. Confirm supported connections with the hardware vendor before proposing BYOD.
+• The guest meeting uses the one-touch Zoom calendar path. In the ID exercise, Microsoft Teams is the default and Zoom is available as a second provider. Direct Guest Join uses WebRTC with one front display and no outbound HDMI sharing. Third-party providers control their own interface. Cross-platform SIP and native desktop clients have different capabilities. Confirm supported connections with the hardware vendor before proposing BYOD.
 • The planner uses alternate seating renders, illustrative display layouts and local image compositing. A supported content camera can present marker writing as video. An enabled digital whiteboard can support collaboration. Validate licenses, compatibility, room dimensions, viewing distance and microphone coverage on site. Logo preview does not provision devices. For deployment, use the appropriate background template and check licensing for the target device.
 • PNG exports contain simulated content and any visible local branding. Screen captures and logos stay on this device unless you share them.
 
@@ -34,6 +55,12 @@ Microsoft Support, Cast content from a mobile device to a Microsoft Teams Room
 https://support.microsoft.com/en-us/teams/calling/cast-content-from-a-mobile-device-to-a-microsoft-teams-room
 Microsoft Learn, Join meetings on Teams Rooms using a QR code
 https://learn.microsoft.com/en-us/microsoftteams/rooms/teams-rooms-qr-codes
+Microsoft Learn, Home screen and calendar
+https://learn.microsoft.com/en-us/microsoftteams/rooms/mtr-home-refresh#calendar
+Microsoft Learn, Plan for Microsoft Teams Rooms
+https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-plan
+Zoom wordmark, Zoom Communications
+https://commons.wikimedia.org/wiki/File:Zoom_Logo_2022.svg
 Microsoft Learn, Third-party meetings on Teams Rooms
 https://learn.microsoft.com/en-us/microsoftteams/rooms/third-party-join
 Microsoft Learn, Custom backgrounds

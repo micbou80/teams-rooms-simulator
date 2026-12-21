@@ -992,7 +992,12 @@ body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHe
 #learn:before{content:'';position:absolute;inset:1px 2px 3px;pointer-events:none;background:radial-gradient(ellipse at 23% 34%,#ffffffa1,transparent 71%),linear-gradient(112deg,#f9f8fb80,#fffdfa86 46%,#ffede957);mask-image:linear-gradient(black 95%,transparent 99%)}
 #learn[inert]{pointer-events:none}
 #learn .progress{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.checklist{position:relative;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));width:56%;height:88%;margin:0 0 2%;padding:0;list-style:none;mix-blend-mode:multiply}
+/* Read down each column, preserving keyboard order and the full row as a tap target. */
+.checklist{
+ position:relative;display:grid;grid-auto-flow:column;column-gap:3%;
+ grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+ width:91%;height:86%;margin:0 0 2%;padding:0;list-style:none;mix-blend-mode:multiply
+}
 .checklist .scenario{display:block;width:100%;height:100%;color:inherit;position:relative}
 .checklist .plainInk{font:500 44px/1 Marker}
 #learn[inert] .writing path:not(.underline){stroke-width:2.55}
@@ -1005,7 +1010,10 @@ body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHe
 .checklist .scenario:disabled{opacity:.14}
 #learn .noPicks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:490 44px/1 Marker}
 #learn:has(.noPicks:not([hidden])) .checklist{visibility:hidden}
-#learn.portrait .checklist{width:93%;height:86%}
+#learn.portrait .checklist{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);width:93%;height:88%}
+@media(max-height:620px){
+ #learn.portrait .checklist{height:95%}
+}
 #learn.portrait .writing path:not(.underline){stroke-width:2.55}
 #learn.short .writing path:not(.underline){stroke-width:2.85}
 /* Navigation stays outside both the room console and the whiteboard. */

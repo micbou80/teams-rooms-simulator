@@ -10,7 +10,11 @@ Practice running a hybrid meeting in a seven-seat, Blender-rendered meeting room
 
 Select **Walk to whiteboard** and tap **Join a scheduled meeting** on the handwritten list. The room turns toward the table and takes you straight to the controller. Tap **Join** beside Weekly Sync. Follow the step beside the controller. A yellow arrow points to the next control as you work through menus and forms. The wall display updates as you use the controller. An underline marks the task in progress and a check mark shows each task you finish.
 
-The whiteboard has **16 exercises**. **More tasks** opens wireless sharing from a laptop or phone, QR join, Direct Guest Join, room cabling and gallery controls. Search covers both pages. Progress stays in this browser.
+All **16 exercises** fit on one whiteboard, including wireless sharing from a laptop or phone, QR join, Direct Guest Join, room cabling and gallery controls. Search highlights matches in place. Progress stays in this browser.
+
+Choose **Join a Zoom guest meeting** to practice Direct Guest Join. The Zoom logo appears on the Partner review invite on both screens. **Join with a meeting ID** also lets you switch from Teams to Zoom. Use the sample meeting ID `123 456 7890` and passcode `Room07`.
+
+Use the information button beside any scenario and expand **Microsoft screenshots and guidance** to check the relevant examples. The **Quick guide** contains all 32 Microsoft screenshots. [The scenario review](guide/reference-check.txt) identifies reconstructed steps, including the Zoom provider UI and the in-person notes prompts.
 
 In **Use Facilitator**, review the organizer’s agenda on a simulated phone, join from the console, check Notes and Chat, then open the recap on the phone. **Try voice and face recognition** lets you change example profiles and room settings to compare speaker attribution with video labels.
 
@@ -64,6 +68,6 @@ To update the site, push your source changes to `main`. Leave Pages configured t
 
 No Microsoft account is required. The trainer uses fictional meetings, scripted audio, sample notes, and still participant images. It does not activate your microphone or camera, place calls, perform biometric recognition, or connect to live meetings. Browser storage retains completed scenarios where permitted.
 
-The controller is an interactive reconstruction. Features and screen layouts vary by device, release and organization. The whiteboard is a training aid. See [reference notes and credits](guide/reference-check.txt) for the Microsoft documentation and known differences. Microsoft Teams and Microsoft product imagery belong to Microsoft. This project is independent and is not endorsed by Microsoft.
+The controller is an interactive reconstruction. Features and screen layouts vary by device, release and organization. The whiteboard is a training aid. See [reference notes and credits](guide/reference-check.txt) for the Microsoft documentation and known differences. Microsoft Teams and Microsoft product imagery belong to Microsoft. The Zoom wordmark belongs to Zoom Communications. This project is independent and has no vendor endorsement.
 
 Room materials and lighting include CC0 assets from Poly Haven. Sample voices were synthesized using Kokoro-82M. Third-party font and software license notices are included in the HTML.

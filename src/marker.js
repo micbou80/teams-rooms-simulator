@@ -1,6 +1,7 @@
 // Single-stroke pen paths. The cap line is y=0 and the baseline is y=32.
 // The small overlaps and open loops are intentional, like a dry-erase pen.
 const alphabet={
+ Z:[24,'M2 1 Q13 0 22 1 L2 31 Q13 32 23 31'],
  Q:[27,'M13 1 C-4 0 -2 32 12 32 C29 33 29 1 13 1 M16 23 L28 37'],
  R:[23,'M3 32 L3 1 C28 -3 25 16 4 17 Q14 24 21 32'],
  M:[28,'M2 32 L3 0 L14 22 L25 0 L26 32'],

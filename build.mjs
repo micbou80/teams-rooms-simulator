@@ -5,7 +5,26 @@ let names='Delete ArrowUp ArrowDown ArrowLeft ArrowRight ArrowUpRight ChevronLef
 let svg={}
 for(let name of names){if(!icons[name]){console.log('missing',name);continue}svg[name]='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name].map(([el,attr])=>'<'+el+' '+Object.entries(attr).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'}
 let assets={}
-for(let file of ['plan4.webp','plan7.webp','plan10.webp','backdrop.webp','mtrwtouchscreenhome.webp','notes-button-on-ubar.webp','searchname2.webp','searchname3.webp','presentcontentcamera.webp','mtr-display.webp','mtrw-original-png.webp','mtr-gallery.webp','intelliframecamerasettings.webp','recognition-settings.webp','notes-panel-front-of-room.webp','facilitator-in-chat.webp','room-console-homescreen.webp','offline-meeting-facilitator-notes-panel.webp','desktop-recap-notes.webp','tabletop.webp','people.webp','inroom.webp','self.jpg','front.webp','table.webp','touch.png','display.webp','park.webp','herringbone_parquet.webp','white_oak_veneer.webp','oak_veneer_01.webp','oak_veneer_03.webp','inter.woff2','entry.webp','board.webp','caveat.woff2']){
+const examples=[
+ 'mtrwmeetingview.webp',
+ 'mtraudiovideosettings.webp',
+ 'recognition-settings-enrolled-state.webp',
+ 'cif-with-identity.webp',
+ 'agenda-timer-front-of-room-display.webp',
+ 'take-notes-front-of-room.webp',
+ 'teams-casting-from-desktop-choose-a-device.webp',
+ 'teams-casting-from-desktop-join.webp',
+ 'teams-casting-from-desktop-share-options.webp',
+ 'tap-displays-001.webp',
+ 'select-an-available-display-001.webp',
+ 'tap-project-my-screen-001.webp',
+ 'casting-selectteams.webp',
+ 'pill-icon-001.webp',
+ 'mtrhomeqr.webp',
+ 'mobileqr.webp',
+ 'count.webp'
+]
+for(let file of [...examples,'plan4.webp','plan7.webp','plan10.webp','backdrop.webp','mtrwtouchscreenhome.webp','notes-button-on-ubar.webp','searchname2.webp','searchname3.webp','presentcontentcamera.webp','mtr-display.webp','mtrw-original-png.webp','mtr-gallery.webp','intelliframecamerasettings.webp','recognition-settings.webp','notes-panel-front-of-room.webp','facilitator-in-chat.webp','room-console-homescreen.webp','offline-meeting-facilitator-notes-panel.webp','desktop-recap-notes.webp','tabletop.webp','people.webp','inroom.webp','self.jpg','front.webp','table.webp','touch.png','display.webp','park.webp','herringbone_parquet.webp','white_oak_veneer.webp','oak_veneer_01.webp','oak_veneer_03.webp','inter.woff2','entry.webp','board.webp','caveat.woff2']){
  let [key,ext]=file.split('.')
  assets[key]='data:'+(ext==='woff2'?'font':'image')+'/'+ext+';base64,'+read('assets/'+file).toString('base64')
 }

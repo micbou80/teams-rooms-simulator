@@ -1,11 +1,12 @@
+import {personalView} from './personalViews'
+import {zoomLogo} from './providers'
 import {smallIcons as icons, assets} from './pack'
 
 const next=(text,icon='ChevronRight',key='next')=>`<button data-device="${key}">${text} ${icons[icon]}</button>`
-const room=next('Conf Room Rainier','Monitor')
 const event=next('Weekly Sync · 9:00 AM','Calendar')
 const agenda=`<div class="agenda"><b>Agenda</b><div>Room pilot <time>2 min</time></div><div>Launch plan <time>3 min</time></div><div>Wrap-up <time>1 min</time></div></div>`
 // These are simulator prompts on personal devices, separate from the room controls.
-export function personalDevice({dialog,modal,mode,cast,recap,wall,finish}){
+export function personalDevice({dialog,modal,mode,cast,recap,wall,finish,paired=false}){
  const laptop=['laptop','shareLaptop'].includes(mode==='endCast'?cast:mode)
  const summary=recap?.topics||[]
  const notes=summary.filter(t=>!t.todo).map(t=>t.text).slice(-3)
@@ -24,64 +25,94 @@ export function personalDevice({dialog,modal,mode,cast,recap,wall,finish}){
    ],
    scan:[
     ['Phone camera','<div class="viewfinder"><canvas width="410" height="360"></canvas></div>'+next('Scan room code','ScanLine'),'Aim at the QR code on the wall. This practice scan uses the room image and keeps your camera off.'],
-    ['Conf Room Rainier',next('Open in Teams','Smartphone'),'Check the room name. Scanning links your mobile Teams app to this room.'],
-    ['Join with room',event,'It’s 8:55 AM in this exercise. Pick a current meeting or one starting within ten minutes. The room accepts automatically and your phone joins in companion mode.']
+    ['Phone camera','<div class="viewfinder"><canvas width="410" height="360"></canvas></div>'+next('Open in Teams','Smartphone'),'Open the link on your phone. The Teams app will confirm the room and show eligible meetings.'],
+    'It’s 8:55 AM in this exercise. Pick a current meeting or one starting within ten minutes. The room accepts automatically and your phone joins in companion mode.'
    ],
    laptop:[
-    ['Teams',next('Settings and more','Ellipsis'),'On a laptop, open the menu at the top of Teams. Bluetooth discovery is enabled in this practice room.'],
-    ['Settings and more',next('Cast','Cast'),'Select Cast to find meeting rooms nearby.'],
-    ['Nearby rooms',room,'Check the room name before you share anything.'],
-    ['Conf Room Rainier',next('Next'),'Continue to your casting options.'],
-    ['Weekly Sync',next('Just cast','MonitorUp'),'Choose Just cast for the people here. Cast and join also connects a scheduled online meeting.'],
-    ['Just cast',next('Next'),'Continue to choose what to share.'],
-    ['Share content',next('Window · Room pilot','PanelTop'),'Choose a single window to keep other apps and notifications private.'],
-    ['Room pilot',next('Cast','Cast'),'Confirm the window and look at the wall display.']
+    'Open Settings and more (…) at the top of Teams. Bluetooth discovery is enabled in this practice room.',
+    'Select Cast to find meeting rooms nearby.',
+    'Check the room name before you share anything.',
+    'Continue to your casting options.',
+    'Choose Just cast for the people here. Cast and join also connects a scheduled online meeting.',
+    'Continue to choose what to share.',
+    'Choose a single window to keep other apps and notifications private.',
+    'Confirm the window and look at the wall display.'
    ],
    phoneCast:[
-    ['Teams · Mobile',next('More','Ellipsis'),'Open More if Cast is missing from the navigation bar. Bluetooth and internet access are on.'],
-    ['More',next('Cast','Cast'),'Find a nearby room in Teams.'],
-    ['Nearby rooms',room,'Stand within 10 metres and select your available Teams Room.'],
-    ['Conf Room Rainier',next('Project my screen','Smartphone'),'Everything on your phone screen will be visible. Silence notifications first.'],
-    ['Screen Broadcast',next('Microsoft Teams','Circle'),'On this example iPhone, choose Teams for your broadcast.'],
-    ['Microsoft Teams',next('Start Broadcast','Radio'),'Start sharing the sample slide. Look at the wall display.']
+    'Open More if Cast is missing from the navigation bar. Bluetooth and internet access are on.',
+    'Select Cast to find a nearby room in Teams.',
+    'Select Conf Room Rainier. Discovery works within about 10 metres.',
+    'Tap Project my screen. Silence notifications first because everything on your screen will be visible.',
+    'On this example iPhone, choose Teams for your broadcast.',
+    'Tap Start Broadcast. Look at the wall display.'
    ],
    shareLaptop:[
-    ['Teams · Weekly Sync',next('Don’t use audio','MicOff'),'On a laptop, open the same meeting. Keep the room as your only audio source to prevent echo.'],
-    ['Weekly Sync',next('Join now','Video'),'Join on your personal device with its camera off.'],
+    'On a laptop, open the same meeting. Keep the room as your only audio source to prevent echo.',
+    'Join on your personal device with its camera off.',
     ['Meeting controls',next('Share','MonitorUp'),'Select Share on your laptop. Presenter permissions are required.'],
-    ['Share content',next('Window · Room pilot','PanelTop'),'Share the presentation window. The room and remote attendees can see it.']
+    'Share the presentation window. The room and remote attendees can see it.'
    ],
    sharePhone:[
     ['Teams · Weekly Sync',next('Join','Video'),'Open the same meeting on your phone. Use audio off and leave the room microphone in charge.'],
     ['Meeting controls',next('More','Ellipsis'),'Open More in Teams mobile.'],
     ['More',next('Share','MonitorUp'),'Choose Share with presenter permissions.'],
     ['Share',next('Share screen','Smartphone'),'Silence notifications and confirm that the screen can be shared.'],
-    ['Screen Broadcast',next('Start Broadcast','Radio'),'Start presenting your screen from this example iPhone.']
+    'Start presenting your screen from this example iPhone.'
    ],
    endCast:cast?.startsWith('share')?[
     ['Teams · Weekly Sync',next('Stop presenting','ScreenShareOff'),'Stop sharing on the presenting device. The room stays in the meeting.']
    ]:laptop?[
     ['Casting · Room pilot',next('End meeting','PhoneOff'),'End the meeting on the laptop to disconnect both devices. Leaving on the laptop alone can leave the room connected.']
    ]:[
-    ['Teams · Mobile',next('Casting to Conf Room Rainier','Cast'),'Tap the casting indicator at the top of Teams.'],
-    ['Screen sharing',next('Stop','Square'),'Stop the broadcast before opening private apps.']
+    'Tap the red time indicator at the top of the phone.',
+    'Stop the broadcast before opening private apps.'
    ]
  }
- let index=0
- const stages=flows[mode]
+ let index=mode==='phoneCast'&&paired?3:0
+ const choice={join:false,screen:false,sound:false,slides:false}
  const draw=()=>{
-   const [title,content,hint]=stages[index]
-   modal(laptop?'Practice on a laptop':'Practice on a phone',`<div class="personal"><div class="handset ${laptop?'computer':''}"><div>${icons[laptop?'Laptop':'Smartphone']} ${title}</div>${content}</div>
-    <div class="personalText"><small>Device simulation · ${index+1} of ${stages.length}</small><p>${hint}</p>${index?'<button data-device="previous">'+icons.ArrowLeft+' Back</button>':''}</div></div>`)
+   const stages=flows[mode]
+   const stage=stages[index]
+   const hint=typeof stage==='string'?stage:stage[2]
+   const app=personalView(mode,index,cast,choice)
+   const fallback=app?'':`<div>${icons[laptop?'Laptop':'Smartphone']} ${stage[0]}</div>${stage[1]}`
+   const message=choice.slides?'Select the sample presentation. Only these slides will be displayed.':
+    mode==='laptop'&&index===5&&choice.join?'Next, pick content to share with Weekly Sync and the room.':
+    mode==='laptop'&&index===7?'Select Cast to share '+(choice.screen==='deck'?'the presentation':choice.screen?'your entire screen':'the Room pilot window')+(choice.join?' in Weekly Sync.':' in this room.'):hint
+   modal(laptop?'Practice on a laptop':'Practice on a phone',`<div class="personal"><div class="handset ${laptop?'computer':''} ${app?'deviceView':''}">${app||fallback}</div>
+    <div class="personalText"><small>Device simulation · ${index+1} of ${stages.length}</small><p>${message}</p>${index?'<button data-device="previous">'+icons.ArrowLeft+' Back</button>':''}</div></div>`)
    const canvas=dialog.querySelector('.viewfinder canvas')
    if(canvas)canvas.getContext('2d').drawImage(wall,0,0,wall.width*.23,wall.height*.36,0,0,410,360)
    const body=dialog.querySelector('.personal')
    body.onclick=e=>{
      const action=e.target.closest('button')?.dataset.device
      if(!action)return
-     if(action==='previous')index--
+     if(action==='close')return dialog.close()
+     if(action==='previous'&&choice.slides)choice.slides=false
+     else if(action==='previous'&&paired&&index===3)return dialog.close()
+     else if(action==='previous')index--
+     else if(action==='stageBack')index=index>=6?5:3
+     else if(action==='sound')choice.sound=!choice.sound
+     else if(action==='slides')choice.slides=true
+     else if(action==='castSlides')index=stages.length
+     else if(action==='meet'||action==='cast'){
+        // Other QR actions leave the scheduled-join exercise.
+        modal('Switch to free practice?',`<p>${action==='meet'?'Meet now starts an instant meeting.':'Cast content starts a local presentation.'} To complete the QR exercise, choose Join beside Weekly Sync.</p>
+         <div class="actions"><button class="secondary" id="qrStay">Stay in scenario</button><button class="primary" id="qrFree">Try it freely</button></div>`)
+        dialog.querySelector('#qrStay').onclick=draw
+        dialog.querySelector('#qrFree').onclick=()=>{dialog.close();finish(action==='meet'?'qrMeet':'qrCast')}
+        return
+     }
+     else if(mode==='laptop'&&index>=4&&index<=5&&(action==='withMeeting'||e.target.closest('.castRow'))){
+       choice.join=action==='withMeeting'
+       index=5
+     }
+     else if(mode==='laptop'&&index>=6&&action!=='previous'&&!e.target.closest('.castNext')){
+       choice.screen=action==='deck'?'deck':action==='screen'
+       index=7
+     }
      else index++
-     if(index===stages.length){dialog.close();finish(mode);return}
+     if(index===stages.length){dialog.close();finish(mode,choice);return}
      draw()
    }
    dialog.scrollTop=0
@@ -91,7 +122,7 @@ export function personalDevice({dialog,modal,mode,cast,recap,wall,finish}){
 
 export function guestConsole(s){
  const key=(a,title,icon)=>`<button data-sim="${a}">${icons[icon]}${title}</button>`
- return `<div class="guestCall"><small>Direct Guest Join · Practice</small><strong>Zoom meeting</strong><span>Partner review</span><div>${key('mic',s.mic?'Mute':'Unmute',s.mic?'Mic':'MicOff')}${key('cam',s.camera?'Stop video':'Start video',s.camera?'Video':'VideoOff')}${key('leave','Leave','PhoneOff')}</div></div>`
+ return `<div class="guestCall">${zoomLogo}<strong>Partner review</strong><div>${key('mic',s.mic?'Mute':'Unmute',s.mic?'Mic':'MicOff')}${key('cam',s.camera?'Stop Video':'Start Video',s.camera?'Video':'VideoOff')}${key('leave','Leave','PhoneOff')}</div></div>`
 }
 export function guestChoice({modal,dialog,finish}){
  modal('Guest join or BYOD?',`<div class="decision"><p>With Direct Guest Join you used the room camera and audio to join a Zoom invitation. You can receive content on one display. The room’s HDMI input cannot present into this web meeting.</p>
