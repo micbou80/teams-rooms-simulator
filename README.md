@@ -1,5 +1,7 @@
 # Teams Rooms Simulator
 
+[Open the simulator](https://micbou80.github.io/teams-rooms-simulator/) · [Download the standalone HTML](https://github.com/micbou80/teams-rooms-simulator/raw/refs/heads/main/docs/index.html)
+
 Practice running a hybrid meeting in a seven-seat, Blender-rendered meeting room. This independent training app simulates Microsoft Teams Rooms on Windows with one wall display and a tabletop controller.
 
 ![The meeting room and scenario whiteboard](guide/room.jpg)
@@ -19,7 +21,7 @@ The nine exercises cover scheduled and instant meetings, joining by ID, micropho
 | WASD or arrow keys | Walk |
 | Escape | Close a panel or step away |
 
-WebGL 2 enables free movement. A photographic mode keeps the exercises available in browsers without it. Open or download [the standalone HTML file](docs/index.html) for offline practice.
+WebGL 2 enables free movement. A photographic mode keeps the exercises available in browsers without it. Save the standalone HTML file and open it in a current desktop browser for offline practice.
 
 ## Build and publish
 
@@ -30,7 +32,18 @@ npm ci
 npm run build
 ```
 
-The build bundles the room, interface, fonts, and speech clips into `docs/index.html`. The app needs no backend. Open the file locally or use any static server. GitHub Pages serves the `docs` folder on the `main` branch. Rebuild and commit the updated HTML when changing the source or assets.
+The build bundles the room, interface, fonts, and speech clips into `docs/index.html`. The app needs no backend. Open the file locally or use any static server. GitHub Pages serves the root of the `gh-pages` branch. The branch contains the contents of `docs/` from `main`. To publish an update, rebuild and commit your changes on `main`, then run the following from the repository root with a clean working tree.
+
+```sh
+git push origin main
+git fetch origin gh-pages
+git worktree add --detach ../teams-rooms-site origin/gh-pages
+cp docs/index.html docs/.nojekyll ../teams-rooms-site/
+git -C ../teams-rooms-site add index.html .nojekyll
+git -C ../teams-rooms-site commit -m "Update the simulator"
+git -C ../teams-rooms-site push origin HEAD:gh-pages
+git worktree remove ../teams-rooms-site
+```
 
 ## Scope and privacy
 

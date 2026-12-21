@@ -1,0 +1,6 @@
+node_modules/
+src/pack.js
+.env
+.env.*
+*.log
+.DS_Store

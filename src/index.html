@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Teams Rooms • Interactive training</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%235b5fc7'/%3E%3Cpath d='M9 10h18m-9 0v19' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>/*styles*/</style></head>
+<body>
+<header>
+  <button class="roomMenu" data-nav="learn" aria-label="Go to scenario whiteboard" title="Go to scenario whiteboard (4)"><svg viewBox="0 0 38 36" width="40" height="38" role="img" aria-label="Teams"><defs><linearGradient id="t" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#777bea"/><stop offset="1" stop-color="#4748af"/></linearGradient></defs><circle cx="30.6" cy="8" r="4.25" fill="#5058bd"/><path d="M25 14h10q2 0 2 2v8a6 6 0 0 1-12 0" fill="#5058bc"/><circle cx="20" cy="6.65" r="6" fill="#7b82ea"/><path d="M10 15.8q0-2 2-2h16q2 0 2 2v9.4a10 10 0 0 1-20 0Z" fill="#7b82ea"/><rect x="3" y="10.5" width="19.5" height="20" rx="2.6" fill="#24215c" opacity=".23"/><rect x=".5" y="9" width="20" height="20" rx="2.2" fill="url(#t)"/><path d="M5.55 13.95h9.9m-4.95 0v11.2" stroke="white" stroke-width="2.35"/></svg><span class="roomBrand">Teams Rooms <small>Simulator</small></span><span class="boardLink"><i data-i="Presentation"></i> Whiteboard</span></button>
+  <div class="boardTools" hidden>
+    <button class="boardFind" aria-label="Search scenarios" title="Search scenarios"><i data-i="Search"></i> <span>Search</span></button>
+    <label hidden><i data-i="Search"></i><input aria-label="Search scenarios" placeholder="Search scenarios" autocomplete="off"><button type="button" aria-label="Clear search"><i data-i="X"></i></button></label>
+    <button data-action="clearProgress" title="Reset progress" aria-label="Reset progress" hidden><i data-i="RotateCcw"></i></button>
+  </div>
+  <div id="instruction"></div>
+  <div class="roomHelp">
+    <button class="launch" data-action="tour" title="Room tour"><i data-i="Route"></i><span>Room tour</span></button>
+    <button data-nav="guide" title="Quick guide" aria-label="Quick guide" aria-controls="guide" aria-expanded="false"><i data-i="BookOpen"></i><span>Quick guide</span></button>
+    <button data-action="help" title="Help and controls" aria-label="Help and controls"><i data-i="CircleHelp"></i></button>
+  </div>
+</header>
+<main id="room">
+ <div class="stage">
+  <canvas class="world" aria-label="3D meeting room"></canvas>
+  <img class="still" data-img="entry" alt="Danish meeting room with seven chairs and Teams Rooms devices" draggable="false">
+  <canvas hidden id="wall" width="1440" height="810" aria-label="Front of room display"></canvas>
+  <section id="learn" aria-label="Scenario whiteboard" hidden></section>
+  <button class="boardSpot" aria-label="Walk to the whiteboard" data-nav="learn" hidden><span></span><i data-i="Footprints"></i>Walk to whiteboard<i data-i="ArrowRight"></i></button>
+  <div class="dots"></div>
+ </div>
+ <div id="surface" class="console" hidden role="region" aria-label="Touch console"></div>
+ <button class="reach float" data-action="resume"><i data-i="Tablet"></i>Use touch console <kbd>2</kbd></button>
+ <div id="station">
+  <button class="float goBack" data-action="stepBack"><i data-i="ArrowLeft"></i>Back to room</button>
+  <div id="roomExtras">
+   <button id="sampleSound" class="icon" data-action="audio" aria-label="Mute training audio"></button>
+   <button data-action="tray" aria-controls="kit" aria-expanded="false"><i data-i="SlidersHorizontal"></i>Training tools<i data-i="ChevronDown"></i></button>
+   <div id="kit" hidden></div></div>
+  <aside id="coach" aria-live="polite"></aside>
+  <aside id="output"></aside>
+  <button id="expandWall" class="float" data-action="enlarge" title="Enlarge wall display" aria-label="Enlarge wall display"><i data-i="Maximize"></i></button>
+ </div>
+
+ <button class="toggle float" data-action="toggle" aria-pressed="true"><i data-i="Eye"></i>Device labels<span class="switch"></span></button>
+ <div class="pad float" aria-label="Move through the room">
+    <button data-hold="w" aria-label="Move forward"><i data-i="ChevronUp"></i></button>
+    <button data-hold="a" aria-label="Move left"><i data-i="ChevronLeft"></i></button>
+    <button data-hold="d" aria-label="Move right"><i data-i="ChevronRight"></i></button>
+    <button data-hold="s" aria-label="Move backward"><i data-i="ChevronDown"></i></button>
+    <span></span>
+ </div>
+ <div class="dock float" aria-label="Viewpoints">
+    <button data-view="room"><i data-i="House"></i><span>Room view</span></button>
+    <button data-view="board"><i data-i="Presentation"></i><span>Whiteboard</span></button>
+    <button data-view="table"><i data-i="Tablet"></i><span>Touch console</span></button>
+    <button data-view="front"><i data-i="Monitor"></i><span>Wall display</span></button>
+    <b></b>
+    <button data-action="walk" aria-pressed="false"><i data-i="PersonStanding"></i><span>Walk</span></button>
+ </div>
+ <div class="tools float"><button class="icon" data-action="reset" title="Reset view (Home)" aria-label="Reset view"><i data-i="RotateCcw"></i></button>
+    <button class="icon" data-action="zoomIn" title="Zoom in (+)" aria-label="Zoom in"><i data-i="Plus"></i></button>
+    <button class="icon" data-action="zoomOut" title="Zoom out (−)" aria-label="Zoom out"><i data-i="Minus"></i></button>
+    <b></b>
+    <button class="icon" data-action="full" title="Full screen" aria-label="Full screen"><i data-i="Maximize"></i></button>
+ </div>
+ <button class="controls" data-action="help"><i data-i="Keyboard"></i>Controls</button>
+ <div class="walkTip float" hidden>Drag to look around. Use the arrows to walk.</div>
+ <div id="route" class="float" role="status" hidden></div>
+ <div class="callstatus" hidden></div>
+ <aside class="device float" hidden></aside>
+</main>
+<aside id="guide" aria-label="Quick guide" hidden></aside>
+<dialog id="dialog"></dialog><div class="toast" role="status" hidden></div>
+<script>/*bundle*/</script></body></html>

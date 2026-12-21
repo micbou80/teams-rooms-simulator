@@ -1,0 +1,46 @@
+REFERENCE CHECK
+Teams Rooms Simulator • Windows • Single front-of-room display
+
+The interactive scenes are reconstructions of selected Teams Rooms on Windows workflows. Microsoft publishes different screen examples for different builds and configurations. The simulator combines a calendar-based home screen, a QR example and the preview entry point for in-person notes. It assumes a Teams Rooms Pro configuration with compatible camera and microphone, one HDMI input and a single display. Approval, hardware, language, release channel and licensing can all change what appears. This is a documentation review and offline simulation test. It is not a hardware certification or a complete Teams client.
+
+In Quick guide, open Compare with Microsoft screenshots for 15 published examples. These reference images are separate from the interactive reconstructions. The trainer uses its own fictional room session and participants, responsive sizing, icons, simulated arrival times and a shortened discussion. The toolbar wraps on small screens. The physical whiteboard with colored notes, short hints, yellow outlines and Training tools are simulator controls. The board is a way to choose a lesson. It is separate from the Microsoft Whiteboard app. The interactive console stays on the table and drives the single wall display.
+
+Joining and starting meetings
+
+• The calendar supports one-touch Join. The sample QR code is for illustration. A real user scans it with a personal device. Use the guide for details.
+• Meet now begins immediately. Type a name, select a search result and choose Request to join. Arrival is simulated.
+• Join with an ID uses the console to enter a sample ID and passcode and select Join. Only the supplied sample works.
+• The ID form, scheduled details, language options, Help, system volume, dial pad, reactions, More menus and in-person setup and save prompts are reconstructions based on documented tasks. Their layouts have not been independently matched to specific device screenshots. The language switch changes selected console labels between English and Danish. Phone practice uses a sample audio-only call with mute and hang-up controls. No admin settings, live calls or feedback submissions are available.
+
+Meetings and sharing
+
+• The Windows console and display examples informed the calendar, roster, meeting toolbar, search, sharing, layout, one-to-one and group video views. Participant actions are limited to the supported examples. The group view shows a local preview on the right. One-to-one calls show it in the lower right.
+• Connect HDMI in Training tools to represent plugging in a laptop. In meetings this room is configured for Share → Connected device → Share. Other rooms may share automatically. A sample slide replaces the desktop. Outside a meeting, Share displays it locally.
+• Gallery and Front row are available. Large gallery requires at least nine people with cameras on. Focus on content requires sharing. The simulated Teams device has one display and no touchscreen whiteboard or content camera.
+• The room can read meeting chat. Send messages or prompts from personal Teams. The console can send a sample reaction, show captions and toggle incoming video. The simulator does not provide live recording, real-time speech recognition or all organization-specific options.
+
+Microsoft Support, Microsoft Teams Rooms (Windows)
+https://support.microsoft.com/en-us/teams/calls-devices/microsoft-teams-rooms-windows
+Microsoft Learn, Teams Rooms release notes
+https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-release-note
+
+Facilitator
+
+• The Weekly Sync organizer has enabled Facilitator. Notes and Chat change the room’s display. The agenda and AI notes are scripted. Removing Facilitator stops new sample notes. A real organizer or participant needs the applicable licensing and policy.
+• In-person note taking is a preview experience. The home entry point and front display use Microsoft’s examples. The simulated controller lets you add names before transcription and choose recipients when saving. The sample recap is in Training tools, outside the console. In a real room, comply with consent requirements and inform everyone before transcription. Add names at the beginning for eligible speaker attribution. Unsaved notes are deleted. Recipients use personal Teams and open the meeting chat, Recap and Notes. Notes may take several minutes to appear on a real device.
+
+Microsoft Learn, Facilitator in Teams Rooms
+https://learn.microsoft.com/en-us/microsoftteams/rooms/facilitator-teams-rooms
+
+People recognition and camera
+
+• Camera settings open beside Camera. The practice room models IntelliFrame, group framing, active speaker and a people recognition option. Remote video examples are still images. Far-end camera control is unavailable in this configuration.
+• The recognition scenario uses live captions and the camera settings on the console. Optional fictional profiles in Training tools demonstrate how attribution changes. Enrollment is voluntary and takes place in personal Teams under Settings → Recognition. Voice comes first, then face. Identification depends on policies, invitation, profiles and hardware. A transcript can identify a speaker independently of video framing. Anonymous labels stand in when there is no match.
+• The simulator neither captures biometrics nor uses a recognition model. Any change in a sample profile is immediate for demonstration. Real enrollment and changes may take time.
+
+Microsoft Support, Enhance hybrid meetings with Microsoft IntelliFrame for Teams Rooms
+https://support.microsoft.com/en-us/teams/calls-devices/enhance-hybrid-meetings-with-microsoft-intelliframe-for-teams-rooms
+Microsoft Support, Create your Microsoft Teams recognition profile
+https://support.microsoft.com/en-us/teams/calls-devices/create-your-microsoft-teams-recognition-profile
+Microsoft Learn, People recognition in Teams Rooms
+https://learn.microsoft.com/en-us/microsoftteams/rooms/teams-rooms-people-recognition

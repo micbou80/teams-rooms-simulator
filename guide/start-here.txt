@@ -1,0 +1,41 @@
+TEAMS ROOMS SIMULATOR
+Independent, offline training for Microsoft Teams Rooms on Windows
+
+Getting started
+
+Open the published site in a current browser, or download docs/index.html and open it locally. No account or installation is required.
+
+Start in the room
+
+• Tap Walk to whiteboard, select Whiteboard in the bottom toolbar or press 4. You can also use Walk and move up to the board on the right wall. Tap the writing surface for a closer look.
+• Select the yellow note titled Your first meeting. The room turns toward the table. Use the movement controls to walk over, tap Walk to console or press 2. Practice begins when you reach the console.
+• Follow the yellow outline and the short hint above the console. Tap Join next to Weekly Sync, mute the room, unmute and leave. Watch the wall display change.
+• Use Search at the whiteboard to find a task like HDMI, invite or notes. On phones the notes are arranged in a single column. Yellow notes cover joining, green notes cover meeting controls and purple notes cover AI features.
+• You can revisit the whiteboard during a lesson. Choose the note marked Resume, then go to the console to continue. Choosing a different note replaces the current practice session.
+• At the end, choose Whiteboard to see your check mark and pick another task. The circular arrow above the whiteboard lets you clear your completed tasks.
+• To explore without a lesson, go directly to Touch console from the entrance. During a scenario, choose Practice freely to turn off guidance.
+
+Moving around
+
+• Try Room tour to find the equipment. To move, select Walk. Use the arrows or WASD, drag to look around or tap the floor. Select Room view to reset.
+• Tap the touch console or press 2. Use Back to room to step away while a meeting continues. Tap the wall display to enlarge it.
+• Press 1 for the room, 2 for the console, 3 for the wall display, 4 for the whiteboard or Escape to close an open panel.
+• The speaker button by Training tools controls training audio. The volume buttons on the console adjust the simulated room speakers. Mic controls what remote participants hear from the room.
+• Full walking requires WebGL 2. Without it, you can still use the photo views, touch controller and scenarios.
+
+Practice details
+
+• Join with an ID uses 123 456 7890 and Room07 with a capital R. Call uses 555 0100. Use only these sample details.
+• Meet now starts an instant meeting. Type Mia, select Mia Hansen, then select Request to join.
+• To present, connect the simulated HDMI cable in Training tools. On the console, select Share, Connected device, then Share. Stop sharing and disconnect the cable when finished.
+• In Weekly Sync, the organizer has enabled Facilitator. Open Notes for read-only notes or Chat for the agenda. During an in-person discussion, tell everyone about transcription. Add names at the beginning for attribution. Save notes before leaving and choose who can access them.
+• In Weekly Sync, use More to turn on live captions. Open the arrow beside Camera to compare People recognition and Group framing. In Training tools, choose People & recognition. Compare a sample line from Lars with and without his voice profile. Turn on his face profile to compare video labels. In a real deployment, each person opts in through Settings → Recognition in personal Teams.
+• In Quick guide, open Compare with Microsoft screenshots for published examples. reference-check.txt describes the scope and links to the sources.
+
+Privacy and scope
+
+The room, meetings, participants, still video tiles, voices, AI notes, profiles, calls and presentations are simulated. The app does not access your microphone, camera, address book, display or biometric data. No live meetings are created and no reports are sent. Optional Microsoft source links open online. Progress is stored locally where permitted. The hosted and downloaded copies keep separate progress. Reloading ends the current session and clears example profiles and recaps.
+
+Credits
+
+The simulator uses Microsoft’s example imagery and room templates, Blender geometry and renders, and CC0 materials and lighting from Poly Haven, including White Oak Veneer, Oak Veneer 01 and 03, Herringbone Parquet and Cloudy Vondelpark. Sample speech was synthesized with Kokoro-82M. The board uses Caveat and Kalam, distributed under the SIL Open Font License. Font and software licenses are embedded in the HTML.
