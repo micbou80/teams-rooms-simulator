@@ -1,0 +1,53 @@
+name: Publish simulator
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-simulator
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Build standalone simulator
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          test -s docs/index.html
+          grep -q 'Scenario whiteboard' docs/index.html
+      - name: Publish to GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git fetch origin main gh-pages
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "A newer push is waiting to publish."
+            exit 0
+          fi
+          git worktree add --detach ../site origin/gh-pages
+          cp docs/index.html ../site/index.html
+          touch ../site/.nojekyll
+          git -C ../site add index.html .nojekyll
+          if ! git -C ../site diff --cached --quiet; then
+            git -C ../site -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish ${GITHUB_SHA}"
+            git -C ../site push origin HEAD:gh-pages
+          fi
+          # Pushes by GITHUB_TOKEN do not trigger the automatic Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
