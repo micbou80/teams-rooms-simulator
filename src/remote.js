@@ -90,7 +90,7 @@ export function openRemote({dialog,state:s,faceName,recognition,advance,guidance
         ${framed?option(panoTarget,'PanelTop',pref.panorama?'Hide panorama':'Show panorama'):''}
        </div>`:''}
       </div>
-      <div class="remoteBottom">
+      <div class="remoteBottom${guide?' guidedRemote':''}">
         <div class="remoteHint" aria-live="polite">
          <strong>${guide?`Step ${guide.index} of ${guide.total} · ${guide.step[1]}`:'Remote attendee · Training preview'}</strong>
          <span>${note()}</span>

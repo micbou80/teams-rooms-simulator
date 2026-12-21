@@ -9,7 +9,7 @@ Start in the room
 
 • Tap Walk to whiteboard, select Whiteboard in the bottom toolbar or press 4. You can also use Walk and move up to the board on the right wall. Tap the writing surface for a closer look.
 • Tap “Join a scheduled meeting” on the handwritten list. The room turns toward the table. Use the movement controls to walk over, tap Walk to console or press 2. Practice begins when you reach the console.
-• Follow the yellow outline and the short hint above the console. Tap Join next to Weekly Sync, mute the room, unmute and leave. Watch the wall display change.
+• Read the step beside the touch console. The yellow arrow and outline point to the next control. The instructions update as you open menus. Tap Join next to Weekly Sync, mute the room, unmute and leave. Watch the wall display change.
 • Use Search at the whiteboard to find a task like HDMI, invite or notes. Tap anywhere on a line to select it.
 • You can revisit the whiteboard during a lesson. Tap the underlined task and go to the console to continue. Choosing a different task replaces the current practice session.
 • At the end, choose Whiteboard to see your check mark and pick another task. The circular arrow above the whiteboard lets you clear your completed tasks.

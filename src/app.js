@@ -246,7 +246,7 @@ function nav(next){
 function help(){
  modal('Using the simulator','<p>Select <b>Whiteboard</b> or walk up and tap the board. Tap a handwritten task, then walk to the table or tap <b>Walk to console</b>. Follow the highlighted controls. On the board, an underline marks your current task and a check mark shows each task you finish. To practice freely, choose <b>Touch console</b> at the bottom of the room. Use <b>Back to room</b> to step away while the meeting continues. Tap the wall display to enlarge it.</p><div class="keylist">'+
  [['Walk','W A S D','or arrow keys'],['Look around','Drag','or Q / E to turn'],['Look up or down','R F',''],['Zoom','+ −','or pinch / scroll'],['Switch view','1 2 3','room, console, front'],['Whiteboard','4','pick a scenario'],['Return to start','Home',''],['Close a panel','Esc','']].map(([a,b,c])=>'<div><strong>'+a+'</strong><span><kbd>'+b+'</kbd> '+c+'</span></div>').join('')+
- '</div><p>Select Walk to show movement controls. The step instructions and yellow outlines are training aids. Quick guide includes Microsoft screenshots. Drag to look around and tap the floor to move. Movement pauses while you use the console.</p><p>Meetings, voices and video tiles are simulated. Your microphone and camera stay private. The speaker beside Training tools silences the training audio.</p>'+(room.photo?'<p class="notice">3D is unavailable in this browser. You can still use the photo views and practice all scenarios. For free movement, enable WebGL 2.</p>':'')+'<div class="actions">'+button('close','Got it')+'</div>')
+ '</div><p>Select Walk to show movement controls. Follow the step above the console and the yellow arrow pointing to the next control. Quick guide includes Microsoft screenshots. Drag to look around and tap the floor to move. Movement pauses while you use the console.</p><p>Meetings, voices and video tiles are simulated. Your microphone and camera stay private. The speaker beside Training tools silences the training audio.</p>'+(room.photo?'<p class="notice">3D is unavailable in this browser. You can still use the photo views and practice all scenarios. For free movement, enable WebGL 2.</p>':'')+'<div class="actions">'+button('close','Got it')+'</div>')
 }
 function modal(title,body){
  dialog.innerHTML='<div class="heading"><h2 id="modalTitle">'+title+'</h2>'+closeBtn('close')+'</div>'+body
@@ -597,7 +597,13 @@ function configureSearch(){
    const found=people.map((p,i)=>!state.people.includes(i)&&!state.pending.includes(i)&&p.toLowerCase().includes(q)?'<button class="person" data-sim="select'+i+'">'+pill(i)+p+'</button>':'').filter(Boolean)
    matches.innerHTML=found.length?'<div>Not in this meeting</div>'+found.join(''):'<div>No results</div>'
    localize(matches)
-   if(lesson===8&&['select','request'].includes(lessons[lesson].steps[idx]?.[0])&&found.length&&q)$('button',matches).classList.add('hinted')
+   if(lesson===8&&['select','request'].includes(lessons[lesson].steps[idx]?.[0])){
+      const mia=q&&$('[data-sim=select1]',matches)
+      $('.invite',surface).classList.toggle('hinted',!mia)
+      if(mia){mia.classList.add('hinted');mia.setAttribute('aria-describedby','coach')}
+      $('#coach p').innerHTML=mia?'Select <b>Mia Hansen</b>.':hintText('find')
+      pointToControl()
+   }
  }
  input.onkeydown=e=>{
    if(e.key==='Enter'&&input.value.trim())$('button',matches)?.click()
@@ -691,7 +697,7 @@ function setupConsole(){
  const s=state
  function invalid(el,text){
    el.setAttribute('aria-invalid','true')
-   el.focus()
+   el.focus({preventScroll:true})
    el.select()
    const p=$('#coach p')
    if(p){p.textContent=text;p.classList.add('retry')}
@@ -719,8 +725,24 @@ function setupConsole(){
  if(form){
     const id=$('#meetingId'),pin=$('#passcode')
     id.value=s.idValue||'';pin.value=s.pinValue||''
-    id.oninput=()=>{s.idValue=id.value;id.removeAttribute('aria-invalid')}
-    pin.oninput=()=>{s.pinValue=pin.value;pin.removeAttribute('aria-invalid')}
+    const guideFields=()=>{
+      if(!inLesson()||lessons[lesson].steps[idx]?.[0]!=='idJoin')return
+      const next=id.value.replace(/\s/g,'')!=='1234567890'?id:pin.value.trim()!=='Room07'?pin:$('[data-sim=idJoin]',form)
+      const old=$('.hinted',form)
+      if(old!==next){
+        old?.classList.remove('hinted')
+        old?.removeAttribute('aria-describedby')
+        next.classList.add('hinted')
+        next.setAttribute('aria-describedby','coach')
+        pointToControl()
+      }
+      const cue=$('#coach p')
+      const message=next===id?hintText('idJoin'):next===pin?'Enter passcode <b>Room07</b>.':'Tap <b>Join</b> to enter the meeting.'
+      if(cue.innerHTML!==message){cue.classList.remove('retry');cue.innerHTML=message}
+    }
+    guideFields()
+    id.oninput=()=>{s.idValue=id.value;id.removeAttribute('aria-invalid');guideFields()}
+    pin.oninput=()=>{s.pinValue=pin.value;pin.removeAttribute('aria-invalid');guideFields()}
     form.onsubmit=e=>{
       e.preventDefault()
       if(id.value.replace(/\s/g,'')!=='1234567890')return invalid(id,'Enter the sample ID 123 456 7890.')
@@ -969,6 +991,7 @@ function guideTarget(a){
     if(a==='namesOff'||a==='namesOn')return !state.enhanced?'enhance':!state.frame?'frame':'recognize'
     if(a==='frameOff')return state.enhanced?'group':'enhance'
     if(a==='request')return 'requestJoin'
+    if(menu==='shareMenu'&&!state.cable)return 'cable'
     if(a==='share'&&!state.source)return 'source'
     return a
  }
@@ -983,60 +1006,96 @@ function guideTarget(a){
  if(a==='front'||a==='gallery')return 'layout'
  return {mute:'mic',unmute:'mic',camOn:'cam',camOff:'cam',unplug:'cable'}[a]||a
 }
-const cues={
- join:'Tap Join next to Weekly Sync.',mute:'Tap Mic so others can’t hear this room.',unmute:'Tap Mic again so others can hear you.',leave:'Tap the red Leave button to finish.',
- camOff:'Tap Camera to stop sending video.',camOn:'Tap Camera again to restore room video.',
- cable:'Connect the practice laptop before sharing.',unplug:'Unplug the laptop so the next meeting starts cleanly.',
- source:'Tap Share, then choose Connected device.',share:'Tap Share to present your screen.',stop:'Tap Stop sharing. The meeting continues.',
- front:'Tap View, then choose Front row.',gallery:'Open View again and choose Gallery.',
- id:'Tap Join with an ID on the touch console.',idJoin:'ID 123 456 7890 · Passcode Room07',
- notes:'Tap Notes to see them on the wall.',chat:'Tap Chat to read the agenda.',
- captions:'Tap More, then turn on live captions.',namesOff:'Tap the arrow by Camera to see face labels.',namesOn:'Turn on People recognition. Only Priya has a profile.',
- frameOff:'Use the arrow by Camera to choose Group framing.',meet:'Tap Meet now. The meeting starts immediately.',select:'Type Mia in the search box, then select Mia Hansen.',request:'Choose Request to join.',
- take:'Tap the purple notes icon at the bottom.',startLocal:'Tell everyone, then add names for attribution and start.',
- saveLocal:'Tap Save notes to choose who gets a copy.',sendLocal:'Choose a name, then tap Save.',recap:'Review the saved notes.'
-}
+// Describe the next available control. A step may include opening a menu,
+// choosing an option and confirming it, each with a different target.
 function hintText(target){
- const a=lessons[lesson]?.steps[idx]?.[0]
- if(target==='dismiss')return 'Close this panel to continue.'
- if(target==='pick0')return menu==='take'?'Add a name for speaker attribution.':'Choose who should get the recap.'
- if(target==='saveLocal')return cues.saveLocal
- if(target==='take')return cues.take
- if(target==='id')return cues.id
- if(target==='share')return 'Tap Share to present on the wall.'
- if(target==='source')return 'Select Connected device.'
- if(target==='find')return cues.select
- if(target==='enhance')return 'Turn on Enhanced Framing.'
- if(target==='cam'&&lesson===remoteLesson)return 'Turn the room camera back on.'
- if(target==='cameraSettings'&&lesson===remoteLesson)return 'Open the arrow beside Camera to restore IntelliFrame and recognition.'
- if(target==='cam'&&lesson===6)return 'Turn the room camera back on.'
- if(target==='frame')return 'Choose IntelliFrame.'
- if(target==='captions')return 'Turn on live captions to see the speakers.'
- if(target==='recognize')return policies.face?'Turn off People recognition. Watch the video labels.':'Turn it back on. Priya enrolled in Teams.'
- if(target==='group')return 'Select Group framing for one room view.'
- if(target==='requestJoin')return 'Choose Request to join.'
- if(target==='cable'&&a!=='unplug')return cues.cable
- if(target==='front'||target==='gallery')return target==='front'?'Choose Front row in the View menu.':'Choose Gallery to return to individual tiles.'
- return cues[a]||lessons[lesson]?.steps[idx]?.[2]||''
+ const hints={
+    join:'Tap <b>Join</b> next to Weekly Sync.',
+    leave:'Tap <b>Leave</b> to disconnect the room.',
+    mic:state.mic?'Tap <b>Mic</b> to mute the room.':'Tap <b>Mic</b> to unmute the room.',
+    cam:state.camera?'Tap <b>Camera</b> to stop your video.':'Tap <b>Camera</b> to turn video back on.',
+    cable:state.cable?'Unplug the laptop.':'Connect the laptop.',
+    shareMenu:'Tap <b>Share</b> on the console.',
+    source:'Select <b>Connected device</b>.',
+    share:'Tap <b>Share</b> to present your screen.',
+    stop:'Tap <b>Stop sharing</b> to end the presentation.',
+    layout:'Tap <b>View</b> to change the wall layout.',
+    front:'Choose <b>Front row</b>.',
+    gallery:'Choose <b>Gallery</b> to restore the tiles.',
+    id:'Tap <b>Join with an ID</b>.',
+    idJoin:'Enter meeting ID <b>123 456 7890</b>.',
+    notes:'Tap <b>Notes</b> to see them on the wall.',
+    chat:'Tap <b>Chat</b> to read the agenda.',
+    more:'Tap <b>More</b> to find live captions.',
+    captions:'Select <b>Turn on live captions</b>.',
+    cameraSettings:'Tap the arrow beside <b>Camera</b>.',
+    enhance:'Turn on <b>Enhanced Framing</b>.',
+    frame:'Choose <b>IntelliFrame</b>.',
+    recognize:policies.face?'Turn off <b>People recognition</b>.':'Turn on <b>People recognition</b>. Look for Priya.',
+    group:'Select <b>Group framing</b> for one room view.',
+    meet:'Tap <b>Meet now</b> to start a meeting.',
+    find:'Type <b>Mia</b> in the search box.',
+    requestJoin:'Select <b>Request to join</b>.',
+    take:'Select <b>Tap to take notes</b>.',
+    pick0:menu==='take'?'Add a name for speaker attribution.':'Choose who should get the recap.',
+    startLocal:'Notify everyone, then tap <b>Start taking notes</b>.',
+    saveLocal:'Tap <b>Save notes</b> to choose who gets a copy.',
+    sendLocal:'Tap <b>Save</b> to share the notes.',
+    remote:'See the room as an attendee.',
+    dismiss:'Close this panel to continue.'
+ }
+ return hints[target]||lessons[lesson]?.steps[idx]?.[2]||''
 }
 function task(){
- if(menu==='id'&&!inLesson())return '<div class="task miniCue"><p>Use ID <b>123 456 7890</b> and passcode <b>Room07</b>.</p></div>'
- if(menu==='call')return '<div class="task miniCue"><p>Dial <b>555 0100</b> and select Call. This sample stays offline.</p></div>'
- if(menu==='shareMenu'&&!state.cable){
-   return '<div class="task miniCue"><p>Plug in the laptop’s HDMI cable.</p><button class="primary extraStep" data-sim="cable">'+I('Cable')+'Connect HDMI</button></div>'
+ const needsCable=menu==='shareMenu'&&!state.cable
+ if(!inLesson()){
+    if(menu==='id')return '<div class="task miniCue"><p>Use ID <b>123 456 7890</b> and passcode <b>Room07</b>.</p></div>'
+    if(menu==='call')return '<div class="task miniCue"><p>Dial <b>555 0100</b> and select <b>Call</b>.</p></div>'
+    if(needsCable)return '<div class="task miniCue"><p>Plug in the laptop.</p><button class="extraStep" data-sim="cable">'+I('Cable')+'Connect HDMI</button></div>'
+    return ''
  }
- if(!inLesson())return ''
  const l=lessons[lesson]
  if(complete){
-    return '<div class="task complete"><span class="overline">'+I('CircleCheck')+'Scenario complete</span><h2>'+l.title+'</h2><div class="actions">'+button('back','Whiteboard','Presentation')+(lesson===7?button('review','Recap','','secondary'):button('restart','Replay','','secondary'))+'</div></div>'
+    return '<div class="task complete"><span class="overline">'+I('CircleCheck')+'Scenario complete</span><div class="actions">'+button('back','Whiteboard','Presentation')+(lesson===7?button('review','Recap','','secondary'):button('restart','Replay','','secondary'))+'</div></div>'
  }
- const [a,title]=l.steps[idx],target=guideTarget(a)
+ const target=guideTarget(l.steps[idx][0])
  const side={remote:'Remote view',cable:state.cable?'Disconnect HDMI':'Connect HDMI'}
- const inline=side[target]&&!menu
- const footer=inline?'<button class="primary extraStep" data-sim="'+target+'">'+I({remote:'Monitor',cable:'Cable',profiles:'ScanFace',recap:'NotebookText'}[target])+side[target]+'</button>':''
- return '<div class="task"><div class="heading"><span class="overline">Step '+(idx+1)+' of '+l.steps.length+'</span><div class="lessonBtns"><button data-action="restart" title="Restart scenario" aria-label="Restart scenario">'+I('RotateCcw')+'</button><button data-action="quit" title="End guidance and keep practicing">Practice freely</button></div></div>'+
- '<div class="stepbar">'+l.steps.map((a,i)=>'<span class="'+(i<=idx?'filled':'')+'"></span>').join('')+'</div><h2>'+title+'</h2><p>'+(hintText(target))+'</p>'+footer+'</div>'
+ const extra=needsCable?'cable':!menu&&side[target]?target:null
+ const footer=extra?'<button class="extraStep" data-sim="'+extra+'">'+I(extra==='remote'?'Monitor':'Cable')+side[extra]+'</button>':''
+ const ticks=l.steps.map((_,i)=>'<span class="'+(i<=idx?'filled':'')+'"></span>').join('')
+ return '<div class="task"><div class="stepCount">Step '+(idx+1)+' of '+l.steps.length+
+        '<div class="stepbar" aria-hidden="true">'+ticks+'</div></div><p>'+hintText(extra||target)+'</p>'+footer+'</div>'
 }
+// Place the marker in the training layer. It never receives clicks, and
+// remains separate from the Teams surface even when the console is tilted.
+function pointToControl(){
+ const arrow=$('#pointer'),el=$('.hinted',surface)
+ arrow.hidden=true
+ if(!el||!root.classList.contains('seated')||$('#coach').hidden)return
+ const box=el.getBoundingClientRect(),base=root.getBoundingClientRect()
+ const edge=(el.closest('.pop,.matches')||surface).getBoundingClientRect()
+ if(!box.width||box.bottom<=edge.top||box.top>=edge.bottom)return
+ // Aim from outside the row for menus so the arrow cannot hide a label.
+ const first=el.closest('.meetingbar')?.querySelector('button')
+ const lowerRow=first&&box.top>first.getBoundingClientRect().bottom
+ let x=box.left+box.width/2,y=box.top,angle=0
+ if(el.closest('.pop,.matches,.invite')){
+    const left=el.matches('.invite')||el.dataset.sim!=='source'&&x<edge.left+edge.width/2+1
+    x=left?box.left:box.right
+    y=box.top+box.height/2
+    angle=left?-90:90
+ }else if(lowerRow||box.top-surface.getBoundingClientRect().top<35){
+    y=box.bottom;angle=180
+ }
+ arrow.style.left=(x-base.left)+'px'
+ arrow.style.top=(y-base.top)+'px'
+ arrow.style.setProperty('--angle',angle+'deg')
+ arrow.hidden=false
+}
+const markerLayout=new ResizeObserver(pointToControl)
+markerLayout.observe(root)
+markerLayout.observe(surface)
+surface.addEventListener('scroll',pointToControl,true)
 function roomTools(){
  const kit=$('#kit')
  kit.innerHTML=(!state.local&&!state.phone?'<button data-sim="cable">'+I('Cable')+(state.cable?'Disconnect HDMI':'Connect HDMI')+'</button>':'')+
@@ -1060,7 +1119,9 @@ function renderPractice(){
  surface.lang=state.danish?'da':'en'
  localize(surface)
  if(menu)for(const child of surface.children)if(!child.classList.contains('popmask'))child.inert=true
- const coach=$('#coach')
+ const coach=$('#coach'),controls=$('#lessonControls')
+ controls.hidden=!l||complete
+ $('span',controls).textContent=l?.title||''
  coach.innerHTML=task()
  coach.hidden=!coach.innerHTML
  root.classList.toggle('guided',!!l)
@@ -1075,10 +1136,11 @@ function renderPractice(){
  if(l&&!complete){
     const target=guideTarget(l.steps[idx][0])
     const scope=$('.pop',surface)||surface
-    const el=target==='find'?$('.invite',surface):$('[data-sim="'+target+'"]',scope)||$('.extraStep',coach)
+    const el=target==='find'?$('.matches .hinted',surface)||$('.invite',surface):$('[data-sim="'+target+'"]',scope)||$('.extraStep',coach)
     if(el){el.classList.add('hinted');el.setAttribute('aria-describedby','coach')}
  }
  setupConsole()
+ pointToControl()
 }
 function cameraFeed(){
  if(!state.camera)return '<div class="selfView">'+I('VideoOff')+'Camera off</div>'

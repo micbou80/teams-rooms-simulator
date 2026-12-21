@@ -45,7 +45,10 @@ nav button.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;
 .stage,.still,.world,.dots{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .stage{cursor:grab;overflow:hidden}
 .stage:active{cursor:grabbing}
-.still{object-fit:cover;pointer-events:none;transition:opacity .28s}
+.still{object-fit:cover;pointer-events:none;transition:opacity .13s}
+.atConsole .still{transition:none}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
 .still.hidden{opacity:0}
 .float{background:#fffffffa;box-shadow:var(--shadow);border:1px solid #ffffffa6;position:absolute;z-index:2;backdrop-filter:blur(16px)}
 .welcome{top:var(--g);left:var(--g);padding:24px;border-radius:19px;width:310px}
@@ -477,26 +480,7 @@ dialog:has(.big-monitor){width:min(90vw,1024px)}
 #room #expandWall{background:transparent;backdrop-filter:none;border:0;box-shadow:none;border-radius:5px;position:absolute;cursor:zoom-in}
 #expandWall svg{position:absolute;right:-44px;top:0;width:34px;height:34px;padding:9px;border-radius:50%;background:#fff;box-shadow:var(--shadow)}
 #expandWall:hover{outline:2px solid #ffffffcc}
-#coach,#output{position:absolute;top:calc(var(--margin) + 56px);background:white;width:var(--lane);max-height:calc(var(--station-top) - var(--margin) - 78px);border-radius:17px;box-shadow:var(--shadow);overflow:auto;scrollbar-width:thin}
-#coach{left:var(--margin)}
-#coach .task{padding:15px 19px 19px;border:none;border-radius:0}
-#coach .overline{font-size:13px;gap:6px;white-space:nowrap}
-#coach h2{font-size:20px;line-height:1.24}
-#coach p{margin:5px 0 0;font-size:14px;line-height:1.46}
-#coach .startFree{padding-top:18px}
-#coach .startFree .text-btn{margin-top:10px}
-#coach .stepbar{margin:9px 0 14px;gap:4px}
-#coach .stepbar span{height:4px}
-#coach .heading{gap:4px}
-#coach .lessonBtns{display:flex;align-items:center;gap:9px}
-#coach .lessonBtns button{height:26px;font-size:12px;color:#68697c}
-#coach .lessonBtns button:first-child{width:25px}
-#coach .lessonBtns svg{width:16px}
-#coach .lessonBtns button:hover{color:var(--deep)}
-#coach .actions{gap:7px;margin-top:14px;justify-content:flex-start}
-#coach .complete h2{margin-top:10px;font-size:17px}
-#coach .actions button,.extraStep{min-height:37px;font-size:13px;padding:0 11px}
-.extraStep{margin-top:12px}
+#output{position:absolute;top:calc(var(--margin) + 56px);background:white;width:var(--lane);max-height:calc(var(--station-top) - var(--margin) - 78px);border-radius:17px;box-shadow:var(--shadow);overflow:auto;scrollbar-width:thin}
 #output{right:var(--margin);padding:13px 15px;width:min(236px,var(--lane))}
 #room:not(.showCamera) #output,.latest{display:none}
 #output button{width:100%;text-align:left}
@@ -509,14 +493,6 @@ dialog:has(.big-monitor){width:min(90vw,1024px)}
 #room.seated #surface button:focus-visible{outline:3px solid #bbbfff;outline-offset:-3px}
 #room.seated .hinted{outline:3px solid #ffda6d!important;outline-offset:1px;box-shadow:0 0 0 6px #ffc9383d!important;position:relative;z-index:3}
 #room.seated .extraStep.hinted{outline:none!important;box-shadow:none!important}
-@media(max-height:785px),(max-width:1130px){
- #coach .task{padding:12px 15px 14px}
- #coach h2{font-size:18px}
- #coach p{font-size:13px}
- #coach .stepbar{margin:5px 0 8px}
- #coach .actions button,.extraStep{font-size:12px;min-height:34px}
- #coach .extraStep{margin-top:9px}
-}
 
 /* Teams Rooms home and meeting controls */
 #surface{container-type:size;font-family:"Segoe UI",Inter,sans-serif}
@@ -661,36 +637,11 @@ dialog:has(.big-monitor){width:min(90vw,1024px)}
 #room:not([data-pose=desk]) #roomExtras>[data-action=tray] svg:first-child{width:16px}
 #room:not([data-pose=desk]) #sampleSound{width:33px;height:33px}
 #room:not([data-pose=desk]) #surface{box-shadow:0 0 0 1px #555459,0 0 0 9px #141416,0 0 0 10px #424043,0 3px 0 10px #141416,0 12px 19px 2px #32180b63;transform:perspective(2200px) rotateX(3deg)}
-#room[data-pose=stacked] #coach{width:min(94%,570px);left:50%;top:auto;bottom:calc(100% - var(--station-top) + 22px);transform:translateX(-50%);max-height:calc(var(--station-top) - var(--gap-start) - 27px);border-radius:14px}
-#room[data-pose=stacked] #coach .task{padding:9px 14px 12px}
-#room[data-pose=stacked] #coach .stepbar{display:none}
-#room[data-pose=stacked] #coach h2{font-size:16px;margin-top:3px}
-#room[data-pose=stacked] #coach p{line-height:1.35;font-size:13px;margin-top:4px}
-#room[data-pose=stacked] #coach .extraStep{margin-top:5px}
-#room[data-pose=stacked] #coach .task:has(.extraStep) h2{display:none}
-#room[data-pose=stacked] #coach .startFree{display:flex;gap:10px;justify-content:space-between;align-items:center}
-#room[data-pose=stacked] #coach .startFree h2{display:none}
-#room[data-pose=stacked] #coach .startFree button{margin:0;white-space:nowrap;flex-shrink:0}
-#room[data-pose=stacked] #coach .complete{display:flex;align-items:center;justify-content:space-between}
-#room[data-pose=stacked] #coach .complete h2{display:none}
-#room[data-pose=stacked] #coach .complete .actions{margin:0;flex-wrap:nowrap}
-#room[data-pose=wide] #coach{top:calc(var(--gap-start) + 7px);left:10px;width:var(--rail);max-height:calc(100% - var(--gap-start) - 14px);border-radius:12px}
-#room[data-pose=wide] #coach .task{padding:7px 12px 9px}
-#room[data-pose=wide] #coach .stepbar{display:none}
-#room[data-pose=wide] #coach h2{font-size:15px;margin-top:4px}
-#room[data-pose=wide] #coach p{font-size:12.5px;line-height:1.35}
-#room[data-pose=wide] #coach .task:has(.extraStep) h2{display:none}
-#room[data-pose=wide] #coach .actions{margin-top:6px}
-#room[data-pose=wide] #coach .extraStep{margin-top:4px}
 #room[data-pose=stacked]~.toast,#room[data-pose=wide]~.toast{max-width:90vw;min-width:170px;bottom:auto;top:calc(var(--bar) + 58px);right:auto;left:50%;transform:translateX(-50%);font-size:12px;text-align:center;padding:9px 14px}
 @media(min-width:1050px) and (min-height:830px){
  #room[data-pose=desk] .goBack,#roomExtras{font-size:14px}
 }
 @media(max-height:705px){
- #room[data-pose=desk] #coach .task:has(.extraStep) h2{display:none}
- #room[data-pose=desk] #coach .task{padding:9px 13px 10px}
- #room[data-pose=desk] #coach h2{font-size:16px}
- #room[data-pose=desk] #coach p{font-size:12px}
  #room[data-pose=desk] .selfView{max-height:calc(var(--station-top) - 152px)}
 }
 @media(max-width:370px){
@@ -706,29 +657,11 @@ dialog:has(.big-monitor){width:min(90vw,1024px)}
 #room:not([data-pose=desk]) .goBack{padding-left:4px}
 #room:not([data-pose=desk]) .goBack:hover{background:#ececf6}
 #room:not([data-pose=desk]) #roomExtras{padding:0}
-#room .lessonBtns{white-space:nowrap;flex-shrink:0}
-#room[data-pose=stacked] #coach .complete .actions button{padding:0 10px}
-#room[data-pose=stacked] #coach .complete .overline{white-space:normal}
-#room:is([data-pose=wide],[data-pose=stacked]) #coach .heading{flex-wrap:wrap}
-#room[data-pose=wide] #coach .lessonBtns button:first-child{display:none}
-#room[data-pose=wide] #coach .task{padding:5px 10px 8px}
-#room[data-pose=wide] #coach .task:has(.extraStep) p{display:none}
-#room[data-pose=wide] #coach .task:has(.extraStep) h2{display:block}
-#room[data-pose=wide] #coach .startFree h2{display:none}
-#room[data-pose=wide] #coach .complete h2{display:none}
-#room[data-pose=wide] #coach .lessonBtns button{height:20px}
-#room[data-pose=wide] #coach .extraStep{min-height:30px}
-#room[data-pose=wide] #coach .task p{margin-top:3px}
-#room[data-pose=wide] #coach .task h2{margin-top:2px}
 #room:not([data-pose=desk]) #expandWall svg{display:none}
 #room[data-pose=desk] .goBack:hover{background:var(--lite)}
 
 
 .pendingStep :is(#startCard,.walkTip,.launch,.reach,.toggle){display:none!important}
-#room[data-pose=stacked] #coach .task:has(.extraStep){padding:6px 12px 9px}
-#room[data-pose=stacked] #coach .task:has(.extraStep) p{font-size:12px}
-#room[data-pose=stacked] #coach .extraStep{min-height:33px}
-#room[data-pose=stacked] #coach .lessonBtns{gap:7px}
 #room .dock b:last-of-type{margin:0 3px}
 #room.photos .dock b{display:none}
 #dialog .profiles .hinted{outline-color:#7871db!important;box-shadow:0 0 0 5px #625cc222!important}
@@ -746,21 +679,6 @@ dialog:has(.big-monitor){width:min(90vw,1024px)}
  .status .icon{margin:0;width:30px}
 }
 @media(max-width:365px) and (max-height:650px){nav button svg{display:none}}
-@media(max-height:650px) and (max-width:530px){
- #room[data-pose=stacked] #coach .task{padding:6px 12px 9px}
- #room[data-pose=stacked] #coach p{font-size:12px;margin:2px 0 0}
- #room[data-pose=stacked] #coach h2{margin-top:0;font-size:14px}
- #room[data-pose=stacked] #coach .task:has(.extraStep) p{display:none}
- #room[data-pose=stacked] #coach .complete .actions button{font-size:11px;padding:0 7px}
- #room[data-pose=stacked] #coach .complete .overline{font-size:11px}
-}
-@media(max-height:350px) and (min-width:520px){
- #room[data-pose=wide] #coach .task h2{display:none}
- #room[data-pose=wide] #coach .task p{font-size:11.5px}
- #room[data-pose=wide] #coach .complete .actions{gap:4px;margin-top:3px}
- #room[data-pose=wide] #coach .complete .actions button{font-size:11px;min-height:28px;padding:0 6px}
- #room[data-pose=wide] #coach .task:has(.extraStep) h2{display:none}
-}
 @container (max-height:245px){
  #surface .homeInfo small{display:none}
  #surface .calendarUI>button small{display:none}
@@ -864,8 +782,6 @@ dialog:has(.big-monitor){width:min(90vw,1024px)}
  #surface .pop.sharePicker h3{margin-bottom:2cqh}
  #surface .roster .person{min-height:32px}
 }
-@media(max-height:780px),(max-width:900px){
-}
 @media(max-width:365px){#room .goBack,#roomExtras>[data-action=tray]{font-size:11px;gap:4px}#roomExtras>[data-action=tray] svg:first-child{display:none}}
 
 #surface .cameraGrid .selfView small{font-size:clamp(9px,1.3cqw,14px);white-space:nowrap;max-width:95%;text-overflow:ellipsis;overflow:hidden}
@@ -890,8 +806,6 @@ dialog:has(.sourceImage){width:fit-content;max-width:96vw}
  .faq .evidence p{padding:0 14px}
  .pickerHead .findScenario{height:40px}
  #surface .cameraGrid .selfView small{display:none}
- #room[data-pose=stacked] #coach .complete .actions button{font-size:12px;padding:0 8px;gap:6px}
- #room[data-pose=stacked] #coach .complete .actions button svg{display:none}
 }
 
 @media (max-width:360px) {
@@ -919,7 +833,7 @@ header .roomMenu{padding:0 15px 0 12px;gap:11px}
 .roomHelp button:last-child svg{width:20px;height:20px}
 .roomHelp button+button:before{content:'';height:19px;width:1px;background:#1f233424;position:relative;right:5px}
 body:has(#room.atConsole) header{inset:0 0 auto;height:var(--bar);padding:0 14px;background:#fffffffa;border-bottom:1px solid #dddde7}
-body:has(.atConsole) #room{margin-top:var(--bar)}
+body:has(.atConsole){padding-top:var(--bar)}
 body:has(.atConsole) header>*{box-shadow:none;background:none;border:none;height:42px}
 body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHelp .launch,body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHelp [data-nav=guide]:before{display:none}
 #room.walking .toggle{top:calc(var(--g) + 60px)}
@@ -1018,12 +932,7 @@ body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHe
 #room.seated #surface .deviceBtn.hinted{outline-offset:1px}
 #surface .cameraGrid .selfView.split .tileCam small{font-size:clamp(9px,1.32cqw,14px);display:block;bottom:2px;left:2px;padding:2px 3px;color:#fff;max-width:98%;white-space:nowrap}
 #surface .cameraGrid .selfView.split .tileCam{background-size:cover;background-repeat:no-repeat}
-#coach p.retry{font-weight:600;color:#ae382f}
-#room.atConsole #coach,#room.atConsole #output{background:#ffffffba;backdrop-filter:blur(28px);border:1px solid #ffffff73;box-shadow:0 4px 24px #29172612}
-#room.atConsole #coach .task{background:transparent}
-#room.atConsole #coach :is(p,.lessonBtns button){color:#484858}
-#room.atConsole #coach p.retry{color:#982821}
-#room.atConsole #coach .miniCue{padding:14px}
+#room.atConsole #output{background:#ffffffba;backdrop-filter:blur(28px);border:1px solid #ffffff73;box-shadow:0 4px 24px #29172612}
 @container(max-width:595px){
  #surface{--field:13px}
  #surface .deviceForm{padding:3cqh 3.5cqw}
@@ -1050,7 +959,6 @@ body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHe
  #surface .localPeople button,#surface .deviceActions .deviceBtn{height:31px}
 }
 
-/* Step guidance lives in the app bar, never in the controller. */
 #surface .sessionBar button.deviceBtn{width:auto}
 #surface .pop .callNumber{display:flex}
 #surface .cameraGrid .selfView.split .tileCam{background-size:auto 155%}
@@ -1064,49 +972,11 @@ body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHe
  #surface .sessionBar{grid-column:span 1}
  #surface .sessionBar button.deviceBtn{padding-inline:1.7cqw;font-size:clamp(11px,3.55cqw,14px)}
 }
-#instruction{display:none}
-body:has(.atConsole) #instruction:not(:empty){display:flex;align-items:center;justify-content:center;flex:1}
-#instruction:has(#coach[hidden]){visibility:hidden}
-#instruction #coach{width:100%;max-width:760px;position:static;overflow:visible;background:none;box-shadow:none;border:0;border-radius:0;max-height:none}
-#instruction #coach .task{display:flex;align-items:center;justify-content:center;gap:14px;padding:0;background:none;width:100%;box-shadow:none}
-#instruction #coach .task .heading{display:contents}
-#instruction #coach .overline{color:#4648a1;background:#eeeeff;border-radius:9px;padding:7px 10px;font-size:12px}
-#instruction #coach .lessonBtns{order:10;gap:6px;flex-shrink:0}
-#instruction #coach .lessonBtns button{height:34px;color:#68687a}
-#instruction #coach .lessonBtns button:hover{color:var(--deep)}
-#instruction #coach .stepbar,#instruction #coach h2{display:none}
-#instruction #coach .task.complete h2{font-size:14px;display:block;margin:0}
-#instruction #coach .task.complete .overline{background:#e2f5ee;color:#126447}
-#instruction #coach .actions,#instruction #coach .extraStep{margin:0;flex-shrink:0}
-#instruction #coach .task p{margin:0;color:#292b3e;font-weight:510;font-size:14px;line-height:1.28}
-#instruction #coach p.retry{color:#a62321}
-#instruction #coach .task:has(.extraStep) p{display:none}
-#instruction #coach .task .extraStep{display:flex;gap:6px}
-#instruction #coach .task.miniCue{justify-content:center}
-body:has(.atConsole) #instruction:has(.miniCue) #coach .task p{display:block}
-#room.atConsole #coach .miniCue p{margin:0}
-#room.atConsole #coach .miniCue .extraStep{margin-top:5px}
 @media(min-width:860px) and (max-width:1060px) {
- #instruction #coach .task{gap:7px}
- #instruction #coach .task.complete h2{display:none}
- #instruction #coach .task p{font-size:13px}
- #instruction #coach .lessonBtns button:last-child{width:30px;font-size:0}
- #instruction #coach .lessonBtns button:last-child:before{content:'×';font-size:22px;display:block}
  body:has(.atConsole) header{padding:0 8px}
  body:has(.atConsole) header .roomMenu{padding-inline:5px}
 }
-@media(max-width:859px){
- #room.atConsole #coach{background:#20202bd9;backdrop-filter:blur(20px);color:white;border-color:#ffffff30}
- #room.atConsole #coach :is(p,.lessonBtns button){color:#fafafa}
- #room.atConsole #coach .overline{color:#c1c6ff}
- #room.atConsole #coach p.retry{color:#ffd496}
- #room.atConsole #coach .task .lessonBtns{gap:11px}
- #room.atConsole #coach .actions .secondary{color:var(--ink)}
-}
 @media(min-width:860px) and (max-height:520px){#room .walkTip{display:none}}
-@media(max-height:520px){
- #room[data-pose=wide] #coach .miniCue{padding:6px 9px}
-}
 
 
 .personalExample{margin:12px 0}
@@ -1313,4 +1183,79 @@ body:has(#room.routeActive) .launch,body:has(#room.routeActive) .roomHelp [data-
  #remoteHeading{font-size:14px}
  #remoteHeading span{display:none}
  .remoteName,.roomBadge{font-size:11px;padding:5px 7px;left:7px;bottom:7px}
+}
+
+/* Keep scenario actions in the toolbar and the current step next to the device. */
+#lessonControls{display:none}
+body:has(.atConsole) #lessonControls{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px}
+#lessonControls>span{font-size:14px;font-weight:625;margin-right:8px;letter-spacing:-.02em}
+#lessonControls button{color:#525368;height:34px;padding:0 10px;border-radius:8px;gap:6px}
+#lessonControls button:hover{background:#efeffb;color:var(--deep)}
+#lessonControls svg{width:16px;height:16px}
+#lessonControls button:last-child svg{display:none}
+#coach,.guidedRemote{--ink-guide:#202039;--gold:#ffda6d}
+#coach{position:absolute;left:var(--console-mid);bottom:calc(100% - var(--station-top) + 22px);transform:translateX(-50%);width:max-content;max-width:min(94%,max(620px,var(--reader)));color:white;z-index:3}
+#coach .task{display:flex;align-items:center;gap:20px;min-height:clamp(60px,7.3vh,76px);margin:0;padding:11px 22px;width:100%;border:1px solid #ffffff36;border-radius:16px;box-shadow:0 4px 16px #21160938,0 1px 3px #15122329;background:var(--ink-guide)}
+#coach .stepCount{font-size:14px;color:var(--gold);font-weight:665;letter-spacing:-.015em;line-height:1.2;flex-shrink:0;white-space:nowrap;border-right:1px solid #ffffff38;padding-right:20px}
+#coach .stepbar{margin:7px 0 0;gap:4px}
+#coach .stepbar span{height:4px;background:#ffffff42}
+#coach .stepbar .filled{background:var(--gold)}
+#coach p{margin:0;font-size:clamp(17px,2.18vh,22px);font-weight:510;line-height:1.28;color:white;letter-spacing:-.021em;text-wrap:pretty}
+#coach p b{color:var(--gold);font-weight:730}
+#coach p.retry{color:#ffcca4}
+#coach .extraStep,#coach .actions button{flex:none;padding:0 14px;min-height:37px;white-space:nowrap;border-radius:10px;font-size:14px;gap:7px}
+#coach .extraStep,#coach .actions .primary{background:var(--gold);color:#242031;font-weight:675}
+#coach .extraStep:hover,#coach .actions .primary:hover{background:#ffeaac}
+#coach .extraStep svg{width:18px;height:18px}
+#coach .complete .overline{color:#9df2c9;font-size:17px}
+#coach .actions{margin:0;gap:8px;flex-wrap:nowrap}
+#station #pointer{position:absolute;width:27px;height:27px;pointer-events:none;color:#ffda6d;transform:translate(-50%,-50%) rotate(var(--angle,0deg)) translateY(calc(-50% - 5px));filter:drop-shadow(0 1px 2px #100e20);z-index:2}
+#pointer svg{fill:none;stroke:currentColor;stroke-width:3.7;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){
+ #pointer svg{animation:point .56s ease-in-out 4 alternate}
+ @keyframes point{from{transform:translateY(-5px)}to{transform:translateY(0)}}
+}
+#room.guided[data-pose=desk] #output{max-height:calc(var(--station-top) - var(--margin) - 145px)}
+#room[data-pose=wide] #coach{width:var(--rail);bottom:auto;top:calc(var(--gap-start) + 8px);left:11px;transform:none}
+#room[data-pose=stacked] #coach{bottom:calc(100% - var(--station-top) + 20px)}
+#room:is([data-pose=wide],[data-pose=stacked]) #pointer{width:20px;height:20px}
+@media(max-width:900px){
+ #lessonControls>span{display:none}
+}
+@media(max-width:520px){
+ #lessonControls button:last-child span{display:none}
+ #lessonControls button:last-child svg{display:block;width:18px;height:18px}
+ #lessonControls button{padding:0 7px}
+}
+#room[data-pose=wide] #coach .task,#room[data-pose=stacked] #coach .task{display:grid;grid-template-columns:1fr auto;align-content:center;gap:5px 12px;border-radius:13px;min-height:66px;padding:10px 15px}
+#room:not([data-pose=desk]) #coach .stepCount{font-size:13px;display:flex;align-items:center;gap:9px;padding:0;border:none}
+#room:not([data-pose=desk]) #coach .stepbar{width:min(90px,18vw);margin:0}
+#room:not([data-pose=desk]) #coach p{font-size:16px;grid-column:1}
+#room:not([data-pose=desk]) #coach .extraStep{grid-column:2;grid-row:1/3;min-height:38px;gap:5px;padding:0 10px;font-size:13px}
+#room:not([data-pose=desk]) #coach .complete .overline{font-size:14px}
+#room:not([data-pose=desk]) #coach .complete button{min-height:35px;font-size:13px;padding:0 10px}
+#room:not([data-pose=desk]) #coach .complete button svg{display:none}
+#room[data-pose=wide] #coach .task{padding:9px 11px;gap:4px}
+#room[data-pose=wide] #coach p{font-size:14px}
+#room[data-pose=wide] #coach .task:has(.extraStep) p,#room[data-pose=wide] #coach .complete .overline{grid-column:1/-1}
+#room[data-pose=wide] #coach .extraStep{grid-column:1/-1;grid-row:auto;min-height:32px}
+@media(max-height:400px) and (orientation:landscape){
+ #room[data-pose=wide] #coach .stepCount{font-size:12px}
+ #room[data-pose=wide] #coach .task{padding:7px 9px}
+ #room[data-pose=wide] #coach p{font-size:13px}
+}
+@media(max-width:420px),(max-height:650px){
+ #room[data-pose=stacked] #coach .task{padding:9px 12px;gap:4px 8px}
+ #room[data-pose=stacked] #coach p{font-size:15px}
+ #room[data-pose=stacked] #coach .extraStep svg{display:none}
+ #room[data-pose=stacked] #coach .complete button{font-size:12px;padding:0 7px}
+}
+.remoteBottom.guidedRemote{background:var(--ink-guide)}
+.guidedRemote .remoteHint strong{color:var(--gold)}
+.guidedRemote .remoteHint{color:white;font-size:clamp(15px,1.9vh,18px)}
+@media(max-height:540px),(max-width:680px){
+ .guidedRemote .remoteHint{font-size:14px}
+}
+@media(max-height:390px) and (orientation:landscape){
+ .guidedRemote .remoteHint{font-size:12px}
 }

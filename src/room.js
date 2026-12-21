@@ -79,8 +79,8 @@ export function createRoom(root,onDevice,onView){
  const paper=[.25,-1.95].flatMap(y=>[V(2.389,y,2.158),V(2.389,y,.942)])
  const presets={room:'entry',board:'board',aisle:'approach'}
  const preload=['board','approach','entry'].map(src=>{let img=new Image();img.src=assets[src];return img})
- function boardProjection(){
-   const close=view==='board'&&!motion
+ // Use the same composition for the last frame of an approach and the still image.
+ function boardFrame(){
    const short=H<=520
    const tall=W/H<.93
    const pad=short?82:W<700?162:Math.min(242,182+Math.max(0,H-600)*.2)
@@ -88,6 +88,11 @@ export function createRoom(root,onDevice,onView){
    const w=Math.min(W*(W<700?.936:.9),h*2.2/1.216)
    const bh=tall?Math.min(h,1.53*w):w*1.216/2.2
    const cy=(H+(short?45:-12))/2
+   return {w,bh,cy,short,tall}
+ }
+ function boardProjection(){
+   const close=stillView()==='board'
+   const {w,bh,cy,short,tall}=boardFrame()
    const bw=2.2/2.9105/1.5
    const imgW=w/bw,imgH=bh*2.9105*1.5*(1180/2080)/1.216
    // Leave the wooden ledge visible below the last row, including on phones.
@@ -137,57 +142,61 @@ export function createRoom(root,onDevice,onView){
    spot.hidden=false
    spot.style.left=Math.round(x)+'px';spot.style.top=Math.round(y)+'px'
  }
- function framePreset(){
-    const atEntry=view==='room'
-    const width=Math.max(W,H*1.5)
-    let offset=0
-    // Keep the board visible when the entrance photograph is cropped by a narrow screen.
-    if(atEntry)offset=clamp(.296*width,0,(width-W)/2)
-    if(view!=='board'){
+ // Walk enables input without moving the camera. Preserve the Blender lens
+ // and off-axis crop, including on narrow screens and on the first drag.
+ let walkFrom=null
+ function stillView(){
+    if(motion)return null
+    if(presets[view])return view
+    return view==='walk'&&walkFrom&&cam.every((n,i)=>n===views[walkFrom][i])?walkFrom:null
+ }
+ function framing(name,zoom=1){
+    if(name==='board'){
+       const {w,cy}=boardFrame()
+       return {fov:2*Math.atan(1.1/2.9105*H/w/zoom)/rad,x:0,y:H/2-cy}
+    }
+    const entry=name==='room',width=Math.max(W,H*1.5)
+    const offset=entry?Math.min(.296*width,(width-W)/2):0
+    if(stillView()===name){
       hero.style.cssText='width:'+width+'px;height:'+(width/1.5)+'px;left:'+((W-width)/2-offset)+'px;top:'+((H-width/1.5)/2)+'px'
     }
-    const lens=atEntry?19.5:26
-    const sv=atEntry?-.054:-.105
-    const span=36/lens*H/width
-    camera.fov=2*Math.atan(span/2)/rad
-    camera.setViewOffset(W,H,offset,-sv*width,W,H)
+    return {fov:2*Math.atan(18/(entry?19.5:26)*H/width/zoom)/rad,x:offset*zoom,y:width*(entry?.054:.105)*zoom}
  }
-
 
  function positionConsole(){
     const sideways=W>=520&&H<530&&W/H>=1.43
     const stacked=!sideways&&(W<870||H<525||W/H<1.14)
     const mode=sideways?'wide':stacked?'stacked':'desk'
     root.dataset.pose=mode
-    const prompt=document.getElementById('coach')
-    const holder=document.getElementById(mode==='desk'?'instruction':'station')
-    if(prompt.parentNode!==holder)holder.append(prompt)
     let x=W/2,y=0,scale=H,width,height,top,cx=W/2
-    const guide=root.classList.contains('guided')
+    const guide=!document.getElementById('coach').hidden
     if(sideways){
        width=Math.min(W*.585,(H-77)*2.12)
        height=Math.min(H-80,width*.675)
        cx=W-width/2-19
        x=(W-width-34)/2
-       scale=Math.min((x*2-34)/.47,(H-158)/.335)
-       scale=Math.max(265,scale)
+       scale=Math.min((x*2-34)/.47,(H-162)/.285)
+       scale=Math.max(225,scale)
        y=54-.038*scale
        top=59+(H-75-height)/2
     }else if(stacked){
        width=Math.min(W-38,H*1.04)
        height=Math.min(Math.max(222,H*.455),width*.83)
        if(width>580)height=Math.min(height,width*.64)
-       const gap=guide?116:72
+       const gap=guide?114:72
        height=Math.min(height,Math.max(216,H-92-gap-87))
        const available=H-height-gap-91
-       scale=Math.min((W-34)/.465,Math.max(available/.285,265))
+       scale=Math.min((W-34)/.465,Math.max(available/.285,215))
        y=56-.04*scale
        top=H-height-22
     }else{
        width=Math.min(W*.72,H*1.035)
        height=Math.min(H*.54,width*.64)
-       scale=H*1.04
-       top=.421*H
+       // Leave a clear band between the wall display and the console bezel.
+       // Reserve it across all steps so the user's next target stays still.
+       const gap=clamp(H*.119,98,124)
+       top=guide?Math.max(.421*H,H-height-28):.421*H
+       scale=guide?Math.min(H*1.04,(top-gap)/.325):H*1.04
     }
  
     // Calibrated to the close-up camera in tabletop.py, independently of WebGL.
@@ -220,10 +229,10 @@ export function createRoom(root,onDevice,onView){
       root.classList.remove('seated')
       surface.style.cssText=''
    }
-   if(glFailed||!quads.touch||(!motion&&presets[view])){
+   if(glFailed||!quads.touch||stillView()){
      surface.hidden=true
      wall.hidden=true
-     if(sims&&['room','aisle'].includes(view)){
+     if(sims&&['room','aisle'].includes(stillView())){
        const pts=[V(-1.084,5.599,2.358),V(1.084,5.599,2.358),V(-1.084,5.599,1.138),V(1.084,5.599,1.138)].map(project)
        projectQuad(wall,pts,1440,810)
        // The Cycles camera sees the angled tablet in its original orientation.
@@ -327,7 +336,16 @@ export function createRoom(root,onDevice,onView){
        let obj=new T.Mesh(geometry,material)
        scene.add(obj)
      }
-     Promise.all(promises).then(()=>{available=true; resize();root.dataset.loaded='true'})
+     Promise.all(promises).then(()=>{
+       if(glFailed)return
+       available=true; resize();root.dataset.loaded='true'
+       // Compile and upload while the entrance photo is still on screen.
+       if(!software){
+          const warm=()=>{if(!glFailed&&stillView()&&!lastPose)render3d()}
+          if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:1000})
+          else setTimeout(warm,100)
+       }
+     })
    }catch(e){fallback(e)}
  }
  function fallback(e){
@@ -343,12 +361,12 @@ export function createRoom(root,onDevice,onView){
    return [(1+v3.x)*W/2,(1-v3.y)*H/2,v3.z]
  }
  function show(){
-   let home=presets[view]&&!motion
+   const home=presets[stillView()]
    let still=glFailed||!available||home
    lean.hidden=view!=='console'||!!motion
    if(!lean.hidden)still=false
    if(glFailed||home){
-     let a=(home&&presets[view])||((view==='front'||view==='bar')?'front':'table')
+     let a=home||((view==='front'||view==='bar')?'front':'table')
      if(!home)hero.style.cssText='' 
      if(hero.dataset.img!==a){hero.src=assets[a];hero.dataset.img=a}
      hero.style.transform='scale('+Math.max(1,cam[5])+')'
@@ -388,31 +406,17 @@ export function createRoom(root,onDevice,onView){
       else dx=(panel.offsetWidth+20)*.50
    }
    if((view==='front'||view==='bar')&&aspect<1.16)realSpan=Math.max(realSpan,(view==='bar'?.78:.89)/aspect)
-   camera.aspect=aspect;camera.fov=2*Math.atan(realSpan/2)/rad
-   camera.clearViewOffset()
-   camera.setViewOffset(W,H,dx,dy-H*sv/realSpan,W,H)
-   if(!motion&&presets[view])framePreset()
-   else if(motion){
-      const blend=motion.blend||0
-      const mix=(a,b)=>a*(1-blend)+b*blend
-      let f=camera.fov,ox=dx,oy=dy-H*sv/realSpan
-      if(view==='board'){
-        const w=Math.min(W*.90,Math.max(200,H-Math.min(242,182+Math.max(0,H-600)*.2))*2.2/1.216)
-        f=2*Math.atan(1.1/2.9105*H/w)/rad;ox=0;oy=6
-      }else if(presets[view]){
-        const width=Math.max(W,H*1.5)
-        f=2*Math.atan(18/(view==='room'?19.5:26)*H/width)/rad
-        ox=view==='room'?Math.min(.296*width,(width-W)/2):0
-        oy=width*(view==='room'?.054:.105)
-      }
-      camera.fov=mix(motion.fov,f)
-      camera.setViewOffset(W,H,mix(motion.x,ox),mix(motion.y,oy),W,H)
-   }
+   const preset=view==='walk'?walkFrom:presets[view]?view:null
+   const dest=preset?framing(preset,zoom):{fov:2*Math.atan(realSpan/2)/rad,x:dx,y:dy-H*sv/realSpan}
+   const mix=(a,b)=>a+(b-a)*motion.blend
+   camera.aspect=aspect
+   camera.fov=motion?mix(motion.fov,dest.fov):dest.fov
+   camera.setViewOffset(W,H,motion?mix(motion.x,dest.x):dest.x,motion?mix(motion.y,dest.y):dest.y,W,H)
    camera.updateProjectionMatrix();camera.updateMatrixWorld()
    show()
    boardProjection()
    mount()
-   const occupied=[]
+   const occupied=[],labelView=stillView()||view
    // Avoid occluding the equipment with the labels.
    for(let item of labels){
      let {id,el,pos,dx,dy}=item
@@ -429,14 +433,14 @@ export function createRoom(root,onDevice,onView){
      let width=item.width||(item.width=({display:141,video:120,touch:149})[id])
      let tx=dx*(small?28:clamp(W*.053,48,98)),ty=dy*(small?35:clamp(H*.07,36,68))
      if(id==='video')tx+=small?0:38
-     if(id==='touch'){tx-=small?0:36;if(view==='room'||view==='aisle'){tx=Math.abs(tx);ty=clamp(H*.08,43,78)}}
+     if(id==='touch'){tx-=small?0:36;if(labelView==='room'||labelView==='aisle'){tx=Math.abs(tx);ty=clamp(H*.08,43,78)}}
      if(view!=='room'&&!motion){
         if(x<width+80)tx=Math.abs(tx)
         if(x>W-width-80)tx=-Math.abs(tx)
         if(y<95)ty=Math.abs(ty)
         if(y>H-120)ty=-Math.abs(ty)
      }
-     if(small&&(view==='room'||view==='aisle')){
+     if(small&&(labelView==='room'||labelView==='aisle')){
        width=({display:111,video:93,touch:120})[id]
        tx=dx*25
        if(x+tx+width>W-7&&dx>0)tx=-25
@@ -477,35 +481,44 @@ export function createRoom(root,onDevice,onView){
  function change(name){
     if(view!==name){view=name;onView(view)}
  }
+ let navigation=0
  function free(){
-   if(!motion&&presets[view]){
-     cam[5]=view==='room'?19.5/31.8:view==='aisle'?26/31.8:1.04
-     if(view==='room'){
-       const width=Math.max(W,H*1.5)
-       cam[3]+=Math.atan(Math.min(.296,(width-W)/(2*width))*36/19.5)
-     }
-     if(view==='aisle')cam[4]=-.139
-   }
+   navigation++
+   if(view!=='walk')walkFrom=stillView()
    motion=null;target=null;focus=null;change('walk');root.classList.add('exploring')
  }
  function go(name='room',pin=null){
    if(name==='console'&&view!=='console'){
-      returnPose=view==='walk'&&cam[2]>1.35?cam.slice():null
+      returnPose=view==='walk'&&cam[2]>1.35?{pose:cam.slice(),from:walkFrom}:null
    }
-   if(name==='return'&&returnPose)views.return=returnPose
+   if(name==='return'&&returnPose)views.return=returnPose.pose
    else if(name==='return')name='room'
    if(!views[name])return
    keys.clear()
    if(!['room','front','bar'].includes(name))root.classList.add('exploring')
    target=null;focus=pin
    const end=views[name].slice()
-   change(name==='return'?'walk':name)
-   if(reduced||software||glFailed||!available||view==='console'||root.classList.contains('seated')){
-      motion=null;cam=end;draw();return
+   const ticket=++navigation,from=view,dest=name==='return'?'walk':name
+   const closeUp=dest==='console'||from==='console'||(W/H<.93&&(from==='board'||dest==='board'))
+   if(reduced||software||glFailed||!available||closeUp){
+      motion=null
+      // The console and portrait board have their own calibrated camera.
+      // Dissolve the entire scene together, including the interactive surfaces.
+      const arrive=()=>{
+         if(navigation!==ticket)return
+         if(name==='return')walkFrom=returnPose.from
+         change(dest)
+         cam=end;resize();draw()
+      }
+      if(!reduced&&from!==dest&&document.startViewTransition&&document.visibilityState==='visible'){
+         document.startViewTransition(arrive)
+      }else arrive()
+      return
    }
+   change(dest)
    const start=cam.slice()
    start[3]=end[3]+Math.atan2(Math.sin(cam[3]-end[3]),Math.cos(cam[3]-end[3]))
-   motion={start,end,t:performance.now(),fov:camera.fov,x:camera.view?.offsetX||0,y:camera.view?.offsetY||0,duration:clamp(470+Math.abs(end[1]-start[1])*95+Math.abs(end[3]-start[3])*218,480,1120)}
+   motion={start,end,elapsed:0,blend:0,fov:camera.fov,x:camera.view?.offsetX||0,y:camera.view?.offsetY||0,duration:clamp(470+Math.abs(end[1]-start[1])*95+Math.abs(end[3]-start[3])*218,480,1120)}
    root.classList.add('travelling')
    animate()
  }
@@ -537,9 +550,11 @@ export function createRoom(root,onDevice,onView){
  function tick(t){
    frame=0
    if(!live)return
-   const dt=clamp((t-last)/1000,.004,.17);last=t
+   const dt=clamp((t-last)/1000,.004,.065);last=t
    if(motion){
-     const u=clamp((t-motion.t)/motion.duration,0,1),v=u*u*(3-2*u)
+     // A cold GPU or a suspended tab must not skip the opening frames.
+     motion.elapsed+=Math.min(dt*1000,48)
+     const u=Math.min(1,motion.elapsed/motion.duration),v=u*u*(3-2*u)
      motion.blend=v
      cam=motion.start.map((a,i)=>a+(motion.end[i]-a)*v)
      if(u>=1){
@@ -555,7 +570,9 @@ export function createRoom(root,onDevice,onView){
    }else if(keys.size){
      let f=Number(keys.has('w'))-Number(keys.has('s')),r=Number(keys.has('d'))-Number(keys.has('a'))
      let v=dt*1.85/Math.max(1,Math.hypot(f,r))
-     const a=cam[3]
+     // Forward follows the middle of the visible crop, not the lens axis.
+     const ray=v3.set(0,0,.5).unproject(camera).sub(camera.position)
+     const a=walkFrom?Math.atan2(ray.x,-ray.z):cam[3]
      move((Math.sin(a)*f+Math.cos(a)*r)*v,(Math.cos(a)*f-Math.sin(a)*r)*v)
      cam[3]+=((+keys.has('e'))-(+keys.has('q')))*dt*1.64
      cam[4]=clamp(cam[4]+((+keys.has('r'))-(+keys.has('f')))*dt*1.2,-1.4,1.24)
@@ -566,7 +583,7 @@ export function createRoom(root,onDevice,onView){
  function down(k){
     if(view==='console')return
     if(glFailed){go(k==='w'?'front':k==='s'?'room':'table');return}
-    if(!keys.has(k)){free();keys.add(k);if(!frame){last=performance.now()-46;tick(performance.now())}animate()}
+    if(!keys.has(k)&&!motion){free();keys.add(k);if(!frame){last=performance.now()-46;tick(performance.now())}animate()}
  }
  function up(k){keys.delete(k)}
  function clear(){keys.clear();holds.clear();drag=null;target=null}
@@ -594,7 +611,7 @@ export function createRoom(root,onDevice,onView){
  }
  const pinch=()=>{let [a,b]=[...holds.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
  stage.addEventListener('pointerdown',e=>{
-   if(view==='console'||e.target.closest('button')||e.button!==0)return
+   if(view==='console'||view==='board'||motion||e.target.closest('button')||e.button!==0)return
    stage.setPointerCapture(e.pointerId)
    holds.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,a:cam[3],b:cam[4],m:false}
    if(holds.size>1)dist=pinch()
@@ -605,8 +622,8 @@ export function createRoom(root,onDevice,onView){
     if(holds.size>1){let d=pinch();zoom((d-dist)/190);dist=d;drag.m=true;return}
     if(glFailed)return
     let x=e.clientX-drag.x,y=e.clientY-drag.y
-    if(Math.hypot(x,y)>3||drag.m){
-       drag.m=true;free();cam[3]=drag.a-x*(W<700?.0045:.0026)/cam[5]
+    if(Math.hypot(x,y)>(e.pointerType==='touch'?10:6)||drag.m){
+       drag.m=true;free();cam[3]=drag.a-x*(W<700?.0028:.0026)/cam[5]
        cam[4]=clamp(drag.b+y*.00255/cam[5],-1.4,1.29)
        request()
     }

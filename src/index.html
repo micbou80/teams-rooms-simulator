@@ -10,7 +10,11 @@
     <label hidden><i data-i="Search"></i><input aria-label="Search scenarios" placeholder="Search scenarios" autocomplete="off"><button type="button" aria-label="Clear search"><i data-i="X"></i></button></label>
     <button data-action="clearProgress" title="Reset progress" aria-label="Reset progress" hidden><i data-i="RotateCcw"></i></button>
   </div>
-  <div id="instruction"></div>
+  <div id="lessonControls" hidden>
+    <span></span>
+    <button data-action="restart" title="Restart scenario" aria-label="Restart scenario"><i data-i="RotateCcw"></i></button>
+    <button data-action="quit" title="End guidance and keep practicing" aria-label="Practice freely"><i data-i="X"></i><span>Practice freely</span></button>
+  </div>
   <div class="roomHelp">
     <button class="launch" data-action="tour" title="Room tour"><i data-i="Route"></i><span>Room tour</span></button>
     <button data-nav="guide" title="Quick guide" aria-label="Quick guide" aria-controls="guide" aria-expanded="false"><i data-i="BookOpen"></i><span>Quick guide</span></button>
@@ -34,7 +38,8 @@
    <button id="sampleSound" class="icon" data-action="audio" aria-label="Mute training audio"></button>
    <button data-action="tray" aria-controls="kit" aria-expanded="false"><i data-i="SlidersHorizontal"></i>Training tools<i data-i="ChevronDown"></i></button>
    <div id="kit" hidden></div></div>
-  <aside id="coach" aria-live="polite"></aside>
+  <aside id="coach" aria-live="polite" aria-atomic="true" hidden></aside>
+  <div id="pointer" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3v17m-8-8 8 8 8-8"/></svg></div>
   <aside id="output"></aside>
   <button id="expandWall" class="float" data-action="enlarge" title="Enlarge wall display" aria-label="Enlarge wall display"><i data-i="Maximize"></i></button>
  </div>
