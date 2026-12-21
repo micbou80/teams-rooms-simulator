@@ -7,8 +7,6 @@ const center=[-1.94,-2.86,1.57,.675,0,1]
 const views={
  room:center,
  board:[-.52,-.85,1.55,Math.PI/2,0,1],
- aisle:[.17,-.85,1.58,-.053,0,1],
- stepIn:[.02,1.9,1.42,0,-.415,1],
  console:[.012,2.693,.913,0,-.26,1],
  table:[.26,1.895,1.405,-.237,-.553,1.21],
  front:[0,2.4,1.6,0,.005,1.03],
@@ -59,7 +57,12 @@ export function createRoom(root,onDevice,onView){
  const scene=new T.Scene(),screens={},keys=new Set(),holds=new Map()
  let software=false,renderer=null,W=0,H=0,cam=[...center],view='room',motion=null,target=null,available=false,drawPending=false,focus=null,drag=null,dist=0,sims=false,glFailed=false,live=true
  const surface=root.querySelector('#surface'),wall=root.querySelector('#wall'),expand=root.querySelector('#expandWall')
- const quads={}
+ // Screen corners for the cached camera path. On WebGL the mesh
+ // supplies these directly, including the tablet's rotation.
+ const quads={
+   display:[2.358,1.138].flatMap(z=>[-1.084,1.084].map(x=>V(x,5.599,z))),
+   touch:[[2.8992,.8535],[2.792,.7833]].flatMap(([y,z])=>[-.102,.126].map(x=>V(x,y,z)))
+ }
  // Project a browser surface onto the four physical corners in the Blender mesh.
  // The same perspective transform is used by the browser for pointer hit testing.
  function projectQuad(node,points,w,h){
@@ -77,8 +80,8 @@ export function createRoom(root,onDevice,onView){
  // Project the ink onto the enamel even when the learner walks freely.
  const board=root.querySelector('#learn'),spot=root.querySelector('.boardSpot')
  const paper=[.25,-1.95].flatMap(y=>[V(2.389,y,2.158),V(2.389,y,.942)])
- const presets={room:'entry',board:'board',aisle:'approach'}
- const preload=['board','approach','entry'].map(src=>{let img=new Image();img.src=assets[src];return img})
+ const presets={room:'entry',board:'board'}
+ const preload=['board','entry'].map(src=>{let img=new Image();img.src=assets[src];return img})
  // Use the same composition for the last frame of an approach and the still image.
  function boardFrame(){
    const short=H<=520
@@ -96,8 +99,9 @@ export function createRoom(root,onDevice,onView){
    const bw=2.2/2.9105/1.5
    const imgW=w/bw,imgH=bh*2.9105*1.5*(1180/2080)/1.216
    // Leave the wooden ledge visible below the last row, including on phones.
-   board.classList.toggle('portrait',close&&tall)
-   board.classList.toggle('short',close&&short)
+   const reading=close||motion?.toConsole&&motion.fromBoard
+   board.classList.toggle('portrait',reading&&tall)
+   board.classList.toggle('short',reading&&short)
    if(close){
       hero.style.cssText='width:'+imgW+'px;height:'+imgH+'px;left:'+((W-imgW)/2)+'px;top:'+(cy-imgH/2)+'px;object-fit:fill'
       const width=tall?660:1320, height=tall?Math.round(bh/w*660):730
@@ -110,13 +114,14 @@ export function createRoom(root,onDevice,onView){
    }
    board.inert=true
    board.setAttribute('aria-hidden','true')
-   board.style.width='1320px';board.style.height='730px'
+   const bwPx=reading&&tall?660:1320,bhPx=reading&&tall?Math.round(bh/w*660):730
+   board.style.width=bwPx+'px';board.style.height=bhPx+'px'
    board.hidden=spot.hidden=true
    if((view!=='walk'&&view!=='room'&&!motion)||focus||view==='console')return
    let pts=[paper[0],paper[2],paper[1],paper[3]].map(project)
    const inside=([x,y,z])=>z>0&&z<1&&x>=0&&x<=W&&y>=0&&y<=H
    const mid=project(V(2.389,-.85,1.55))
-   if(pts.every(p=>p[2]>0&&p[2]<1))projectQuad(board,pts,1320,730)
+   if(pts.every(p=>p[2]>0&&p[2]<1))projectQuad(board,pts,bwPx,bhPx)
    else if(view==='walk'&&pts.some(p=>p[2]<1&&p[2]>0)){
       // Preserve the perspective when only part of the sheet is in front of the camera.
       const [o,u,v]=[paper[0],paper[2],paper[1]].map(p=>{
@@ -155,19 +160,19 @@ export function createRoom(root,onDevice,onView){
        const {w,cy}=boardFrame()
        return {fov:2*Math.atan(1.1/2.9105*H/w/zoom)/rad,x:0,y:H/2-cy}
     }
-    const entry=name==='room',width=Math.max(W,H*1.5)
-    const offset=entry?Math.min(.296*width,(width-W)/2):0
+    const width=Math.max(W,H*1.5)
+    const offset=Math.min(.296*width,(width-W)/2)
     if(stillView()===name){
       hero.style.cssText='width:'+width+'px;height:'+(width/1.5)+'px;left:'+((W-width)/2-offset)+'px;top:'+((H-width/1.5)/2)+'px'
     }
-    return {fov:2*Math.atan(18/(entry?19.5:26)*H/width/zoom)/rad,x:offset*zoom,y:width*(entry?.054:.105)*zoom}
+    return {fov:2*Math.atan(18/19.5*H/width/zoom)/rad,x:offset*zoom,y:width*.054*zoom}
  }
 
- function positionConsole(){
+ function consoleLayout(H){
     const sideways=W>=520&&H<530&&W/H>=1.43
     const stacked=!sideways&&(W<870||H<525||W/H<1.14)
     const mode=sideways?'wide':stacked?'stacked':'desk'
-    root.dataset.pose=mode
+    if(root.dataset.pose!==mode)root.dataset.pose=mode
     let x=W/2,y=0,scale=H,width,height,top,cx=W/2
     const guide=!document.getElementById('coach').hidden
     if(sideways){
@@ -199,11 +204,18 @@ export function createRoom(root,onDevice,onView){
        scale=guide?Math.min(H*1.04,(top-gap)/.325):H*1.04
     }
  
+    return {x,y,scale,mode,width:Math.floor(width),height:Math.floor(height),top:Math.round(top),cx:Math.round(cx)}
+ }
+ function displayCorners(x,y,scale){
     // Calibrated to the close-up camera in tabletop.py, independently of WebGL.
-    const corners=[[-1.084,2.358],[1.084,2.358],[-1.084,1.138],[1.084,1.138]].map(([u,z])=>{
+    return [[-1.084,2.358],[1.084,2.358],[-1.084,1.138],[1.084,1.138]].map(([u,z])=>{
        const v=z-.913,d=2.906*Math.cos(.26)-v*Math.sin(.26)
        return [x+scale*(u-.012)/(1.92*d),y+scale*(.5-(v*Math.cos(.26)+2.906*Math.sin(.26))/(1.92*d))]
     })
+ }
+ function positionConsole(){
+    const {x,y,scale,width,height,top,cx}=consoleLayout(H)
+    const corners=displayCorners(x,y,scale)
     renderTable(x,y,scale)
     projectQuad(wall,corners,1440,810)
     root.style.setProperty('--wall-right',Math.round(corners[1][0])+'px')
@@ -229,11 +241,11 @@ export function createRoom(root,onDevice,onView){
       root.classList.remove('seated')
       surface.style.cssText=''
    }
-   if(glFailed||!quads.touch||stillView()){
+   if(glFailed||!available||stillView()){
      surface.hidden=true
      wall.hidden=true
-     if(sims&&['room','aisle'].includes(stillView())){
-       const pts=[V(-1.084,5.599,2.358),V(1.084,5.599,2.358),V(-1.084,5.599,1.138),V(1.084,5.599,1.138)].map(project)
+     if(sims&&stillView()==='room'){
+       const pts=quads.display.map(project)
        projectQuad(wall,pts,1440,810)
        // The Cycles camera sees the angled tablet in its original orientation.
        const glass=[]
@@ -280,6 +292,7 @@ export function createRoom(root,onDevice,onView){
    lean.width=Math.round(W*px);lean.height=Math.round(H*px)
    const context=lean.getContext('2d',{alpha:false})
    context.scale(px,px)
+   if(y>0){context.fillStyle='#fafafd';context.fillRect(0,0,W,y+1)}
    // Adapt only the peripheral room and near edge of the tabletop to the
    // available viewport. The wall, soundbar and their projection stay fixed.
    const sw=photo.naturalWidth,sh=photo.naturalHeight
@@ -353,7 +366,7 @@ export function createRoom(root,onDevice,onView){
    glFailed=true;available=false;root.classList.add('photos');root.dataset.loaded='photos'
    root.querySelector('[data-action=walk]').hidden=true
    request()
-   show()
+   if(!motion?.toConsole)show()
  }
  canvas.addEventListener('webglcontextlost',fallback)
  const project=(point)=>{
@@ -386,6 +399,7 @@ export function createRoom(root,onDevice,onView){
    drawPending=false
    root.classList.toggle('travelling',!!motion)
    if(!live||!W||!H)return
+   if(motion?.toConsole)return approachFrame()
    const [x,y,z,yaw,pitch,zoom]=cam,aspect=W/H
    root.classList.toggle('nearby',view==='walk'&&Math.hypot(x,y-2.846)<2.42&&y<3.36&&z>1.3)
    camera.position.set(x,z,-y)
@@ -433,14 +447,14 @@ export function createRoom(root,onDevice,onView){
      let width=item.width||(item.width=({display:141,video:120,touch:149})[id])
      let tx=dx*(small?28:clamp(W*.053,48,98)),ty=dy*(small?35:clamp(H*.07,36,68))
      if(id==='video')tx+=small?0:38
-     if(id==='touch'){tx-=small?0:36;if(labelView==='room'||labelView==='aisle'){tx=Math.abs(tx);ty=clamp(H*.08,43,78)}}
+     if(id==='touch'){tx-=small?0:36;if(labelView==='room'){tx=Math.abs(tx);ty=clamp(H*.08,43,78)}}
      if(view!=='room'&&!motion){
         if(x<width+80)tx=Math.abs(tx)
         if(x>W-width-80)tx=-Math.abs(tx)
         if(y<95)ty=Math.abs(ty)
         if(y>H-120)ty=-Math.abs(ty)
      }
-     if(small&&(labelView==='room'||labelView==='aisle')){
+     if(small&&(labelView==='room')){
        width=({display:111,video:93,touch:120})[id]
        tx=dx*25
        if(x+tx+width>W-7&&dx>0)tx=-25
@@ -487,19 +501,138 @@ export function createRoom(root,onDevice,onView){
    if(view!=='walk')walkFrom=stillView()
    motion=null;target=null;focus=null;change('walk');root.classList.add('exploring')
  }
- function go(name='room',pin=null){
+ // The board, the walk and the seated controller share one clock. Turn
+ // early, travel down the table's centre line, then lean in towards the glass.
+ const mix=(a,b,t)=>a+(b-a)*t
+ function ease(a,b,t){
+    const u=clamp((t-a)/(b-a),0,1)
+    return u*u*(3-2*u)
+ }
+ // The muted render follows the same camera path on machines that cannot
+ // render the mesh in real time. Only the background is in the video.
+ const crossing=document.createElement('video')
+ crossing.hidden=true
+ crossing.muted=true
+ crossing.playsInline=true
+ crossing.preload='auto'
+ crossing.className='crossing'
+ crossing.setAttribute('aria-hidden','true')
+ stage.insertBefore(crossing,hero)
+ function startApproach(){
+    const useMesh=available&&!glFailed&&!software
+    const start=cam.slice()
+    start[3]=Math.atan2(Math.sin(start[3]),Math.cos(start[3]))
+    motion={toConsole:true,useMesh,start,elapsed:0,duration:1600,
+       fov:camera.fov,x:camera.view?.offsetX||0,y:camera.view?.offsetY||0,
+       fromBoard:stillView()==='board',started:performance.now()}
+    if(!useMesh){
+       if(!crossing.src)crossing.src=assets.walk
+       crossing.currentTime=0
+       crossing.hidden=false
+       const trip=motion
+       crossing.play().catch(()=>{if(motion===trip)endApproach(true)})
+    }
+    root.classList.add('approaching','travelling')
+    change('approach')
+    root.inert=true
+    board.inert=true
+    surface.inert=true
+    surface.style.cssText=''
+    draw()
+    animate()
+ }
+ function endApproach(arrived){
+    motion=null
+    root.inert=false
+    root.classList.remove('approaching','travelling')
+    hero.style.opacity=lean.style.opacity=''
+    crossing.hidden=true
+    crossing.pause()
+    surface.style.cssText=''
+    if(!arrived)return
+    cam=views.console.slice()
+    change('console')
+    root.classList.add('arrived')
+    resize()
+    draw()
+ }
+ function approachFrame(){
+    const m=motion,u=m.elapsed/m.duration
+    const move=ease(.06,1,u),turn=ease(0,.55,u),leanIn=ease(.52,1,u)
+    // A task can also be selected mid-walk, at an arbitrary viewing angle.
+    // Blend that pose into the cached path before the display comes into view.
+    const manual=!m.useMesh&&!m.fromBoard
+    const start=manual?m.start.map((n,i)=>mix(n,views.board[i],ease(0,.23,u))):m.start
+    const end=views.console
+    const bar=parseFloat(getComputedStyle(root).getPropertyValue('--console-bar'))
+    const {x,y,scale,width,height,top,cx,mode}=consoleLayout(H-bar)
+    const corners=displayCorners(x,y+bar,scale)
+    const settle=ease(.63,1,u)
+    cam=[mix(start[0],end[0],ease(0,.73,u)),mix(start[1],end[1],move),
+      mix(start[2],end[2],leanIn),start[3]*(1-turn),
+      mix(start[4],-.21,turn)-.05*leanIn,1]
+    camera.position.set(cam[0],cam[2],-cam[1])
+    camera.rotation.set(cam[4],-cam[3],0,'YXZ')
+    // Match the reading view, including its taller board on portrait phones.
+    const {w,bh,cy}=boardFrame()
+    const stretch=m.fromBoard?mix(bh*2.2/(w*1.216),1,turn):1
+    const span0=m.fromBoard?1.216*H/(bh*2.9105):2*Math.tan(m.fov*rad/2)
+    let span=mix(mix(span0,Math.max(.93,.8*H/W),turn),1.92*H/scale,leanIn)
+    const dx=m.x*(1-turn)+(W/2-x)*leanIn
+    const dy=(m.fromBoard?H/2-cy:m.y)*(1-turn)+(H/2-y-bar-scale/2)*leanIn
+    const aspect=W/H*stretch
+    if(!m.useMesh){
+       // The 1152 × 640 render includes margins for responsive cropping.
+       const frameSpan=mix(mix(.86,1.08,turn),2.58,leanIn)
+       const h=Math.max(H+2*Math.abs(dy),H*frameSpan/span,(W+2*Math.abs(dx))*stretch/1.8)
+       const w=1.8*h/stretch
+       crossing.style.cssText='width:'+w+'px;height:'+h+'px;left:'+((W-w)/2-dx)+'px;top:'+((H-h)/2-dy)+'px'
+       if(manual)crossing.style.opacity=ease(0,.2,u)
+       span=frameSpan*H/h
+    }
+    camera.fov=2*Math.atan(span/2)/rad
+    camera.setViewOffset(W,H,dx,dy,W,H)
+    camera.aspect=aspect
+    camera.updateProjectionMatrix();camera.updateMatrixWorld()
+    if(m.useMesh)render3d()
+    hero.style.opacity=m.fromBoard?1-ease(0,.09,u):0
+    boardProjection()
+    const blend=mode==='wide'?ease(.67,.84,u):ease(.79,.965,u)
+    lean.hidden=false
+    renderTable(x,y+bar,scale)
+    lean.style.opacity=blend
+    const toward=(points,goal,k)=>points.map(([a,b],i)=>[mix(a,goal[i][0],k),mix(b,goal[i][1],k)])
+    if(u<.23){surface.hidden=wall.hidden=true;return}
+    const display=quads.display.map(project),glass=quads.touch.map(project)
+    if(display.every(p=>p[2]>0&&p[2]<1))projectQuad(wall,toward(display,corners,blend),1440,810)
+    if(!glass.every(p=>p[2]>0&&p[2]<1))return
+    // Match the exact CSS perspective and bezel at the end of the move.
+    const tilt=(mode==='desk'?7:3)*rad
+    const target=[-height/2,height/2].flatMap(dy=>[-width/2,width/2].map(dx=>{
+       const k=2200/(2200-dy*Math.sin(tilt))
+       return [cx+dx*k,bar+top+height/2+dy*k*Math.cos(tilt)]
+    }))
+    surface.style.width=width+'px';surface.style.height=height+'px'
+    projectQuad(surface,toward(glass,target,settle),width,height)
+ }
+
+ function go(name='room',pin=null,fromBoard=false){
+   if(motion?.toConsole)endApproach(false)
+   root.classList.remove('arrived')
    if(name==='console'&&view!=='console'){
       returnPose=view==='walk'&&cam[2]>1.35?{pose:cam.slice(),from:walkFrom}:null
    }
    if(name==='return'&&returnPose)views.return=returnPose.pose
    else if(name==='return')name='room'
    if(!views[name])return
+   if(name==='board'&&!reduced&&(software||glFailed)&&!crossing.src)crossing.src=assets.walk
    keys.clear()
    if(!['room','front','bar'].includes(name))root.classList.add('exploring')
    target=null;focus=pin
    const end=views[name].slice()
    const ticket=++navigation,from=view,dest=name==='return'?'walk':name
-   const closeUp=dest==='console'||from==='console'||(W/H<.93&&(from==='board'||dest==='board'))
+   if(fromBoard&&dest==='console'&&!reduced&&(from==='board'||from==='walk'))return startApproach()
+   const closeUp=dest==='console'||from==='console'||from==='approach'||(W/H<.93&&(from==='board'||dest==='board'))
    if(reduced||software||glFailed||!available||closeUp){
       motion=null
       // The console and portrait board have their own calibrated camera.
@@ -523,7 +656,7 @@ export function createRoom(root,onDevice,onView){
    animate()
  }
  function zoom(d){
-   if(view==='console'||view==='board')return
+   if(view==='console'||view==='board'||motion?.toConsole)return
    if(glFailed){if(presets[view])return;cam[5]=clamp(cam[5]+d,1,2.6);request();return}
    free();cam[5]=clamp(cam[5]+d,.72,2.6);request()
  }
@@ -551,16 +684,19 @@ export function createRoom(root,onDevice,onView){
    frame=0
    if(!live)return
    const dt=clamp((t-last)/1000,.004,.065);last=t
-   if(motion){
+   if(motion?.toConsole){
+     if(motion.useMesh)motion.elapsed+=Math.min(50,dt*1000)
+     else motion.elapsed=crossing.currentTime*1000
+     const finishEarly=motion.useMesh?glFailed:crossing.error||crossing.ended||performance.now()-motion.started>4000
+     if(finishEarly||motion.elapsed>=motion.duration){endApproach(true);return}
+   }else if(motion){
      // A cold GPU or a suspended tab must not skip the opening frames.
      motion.elapsed+=Math.min(dt*1000,48)
      const u=Math.min(1,motion.elapsed/motion.duration),v=u*u*(3-2*u)
      motion.blend=v
      cam=motion.start.map((a,i)=>a+(motion.end[i]-a)*v)
      if(u>=1){
-       const arrival=motion.arrival
        cam=motion.end.slice();motion=null
-       if(arrival){arrival();return}
      }
    }else if(target){
      let dx=target[0]-cam[0],dy=target[1]-cam[1],d=Math.hypot(dx,dy)
@@ -654,13 +790,6 @@ export function createRoom(root,onDevice,onView){
  }
  resize()
  setTimeout(load,110)
- function glideToConsole(arrival){
-    if(view!=='aisle'||!available||motion||glFailed||reduced||software)return false
-    go('stepIn')
-    if(!motion)return false
-    motion.arrival=arrival
-    return true
- }
- return {go,glideToConsole,walk(){if(!glFailed){free();request()}},down,up,clear,zoom,request,relayout(){if(view==='console'&&live&&W&&H&&!motion)positionConsole()},get view(){return view},get photo(){return glFailed},setFocus(id){focus=id;request()},screensChanged,setLive(on){live=on;clear();if(on){resize();animate()}}}
+ return {go,walk(){if(!glFailed){free();request()}},down,up,clear,zoom,request,relayout(){if(view==='console'&&live&&W&&H&&!motion)positionConsole()},get view(){return view},get photo(){return glFailed},setFocus(id){focus=id;request()},screensChanged,setLive(on){live=on;clear();if(on){resize();animate()}}}
 }
 

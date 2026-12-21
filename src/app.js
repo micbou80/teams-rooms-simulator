@@ -7,7 +7,6 @@ const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelect
 const root=$('#room'),learn=$('#learn'),guide=$('#guide'),dialog=$('#dialog'),device=$('.device')
 $$('[data-i]').forEach(n=>n.outerHTML=I(n.dataset.i))
 $('.still').src=assets.entry
-let queued=null
 let page='room',tour=-1,dev=null,labels=true,tipTimer=null,lesson=null
 let saved={}
 try{saved=JSON.parse(localStorage.getItem('oresund1'))||{}}catch{}
@@ -23,6 +22,11 @@ function toast(s){
 }
 const room=createRoom(root,id=>inspect(id),name=>{root.classList.toggle('frontLooking',name==='front');root.classList.toggle('atConsole',name==='console');tray();$('.toast').hidden=true
  boardMode(name)
+ if(name==='console'&&state.waitingForSeat){
+    state.waitingForSeat=false
+    state.started=Date.now()
+    nextLine()
+ }
  if(name==='walk')walkMode(true)
  else walkMode(false)
  $$('[data-view]').forEach(n=>n.classList.toggle('active',name===n.dataset.view))})
@@ -55,6 +59,10 @@ const directions={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||dialog.open)return
  if(page!=='room')return
+ if(room.view==='approach'){
+   if(e.key==='Escape')changeView('board')
+   return
+ }
  if(!guide.hidden){
    if(e.key==='Escape'){closePanel();return}
    if(e.target.closest('#guide')&&e.target.matches('input,textarea,select'))return
@@ -64,7 +72,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('#kit').hidden){tray();return}
  if(e.target.matches('input,textarea,select')&&e.key!=='Escape')return
  if(e.key==='Escape'&&!dev){
-   if(room.view==='board'||room.view==='aisle')changeView('room')
+   if(room.view==='board')changeView('room')
    else if(menu&&room.view==='console'){simulate('dismiss')}
    else if(room.view==='console')changeView('return')
    return
@@ -91,6 +99,7 @@ document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('header,#learn,#guide,dialog')&&!guide.hidden)closePanel()
 },true)
 document.addEventListener('click',e=>{
+ if(room.view==='approach')return
  const b=e.target.closest('button')
  if(b?.id==='expandWall'&&e.detail&&wallPress&&Math.hypot(wallPress[0]-e.clientX,wallPress[1]-e.clientY)>10)return
  if(b?.dataset.action==='tray'){tray($('#kit').hidden);return}
@@ -244,7 +253,7 @@ function nav(next){
  room.request()
 }
 function help(){
- modal('Using the simulator','<p>Select <b>Whiteboard</b> or walk up and tap the board. Tap a handwritten task, then walk to the table or tap <b>Walk to console</b>. Follow the highlighted controls. On the board, an underline marks your current task and a check mark shows each task you finish. To practice freely, choose <b>Touch console</b> at the bottom of the room. Use <b>Back to room</b> to step away while the meeting continues. Tap the wall display to enlarge it.</p><div class="keylist">'+
+ modal('Using the simulator','<p>Select <b>Whiteboard</b> or walk up and tap the board. Tap a handwritten task to move straight to the touch console. Follow the highlighted controls. On the board, an underline marks your current task and a check mark shows each task you finish. To practice freely, choose <b>Touch console</b> at the bottom of the room. Use <b>Back to room</b> to step away while the meeting continues. Tap the wall display to enlarge it.</p><div class="keylist">'+
  [['Walk','W A S D','or arrow keys'],['Look around','Drag','or Q / E to turn'],['Look up or down','R F',''],['Zoom','+ −','or pinch / scroll'],['Switch view','1 2 3','room, console, front'],['Whiteboard','4','pick a scenario'],['Return to start','Home',''],['Close a panel','Esc','']].map(([a,b,c])=>'<div><strong>'+a+'</strong><span><kbd>'+b+'</kbd> '+c+'</span></div>').join('')+
  '</div><p>Select Walk to show movement controls. Follow the step above the console and the yellow arrow pointing to the next control. Quick guide includes Microsoft screenshots. Drag to look around and tap the floor to move. Movement pauses while you use the console.</p><p>Meetings, voices and video tiles are simulated. Your microphone and camera stay private. The speaker beside Training tools silences the training audio.</p>'+(room.photo?'<p class="notice">3D is unavailable in this browser. You can still use the photo views and practice all scenarios. For free movement, enable WebGL 2.</p>':'')+'<div class="actions">'+button('close','Got it')+'</div>')
 }
@@ -320,9 +329,9 @@ const boardTools=$('.boardTools'),find=$('.boardFind'),searchBox=$('.boardTools 
 function showLessons(){
   const continuing=inLesson()&&!complete
   const task=(i,row)=>{
-    const l=lessons[i],here=continuing&&lesson===i,passed=done.has(i),selected=queued===i
-    const status=here?'Resume':selected?'Selected':passed?'Completed':''
-    return '<li><button class="scenario'+(passed?' passed':'')+(here||selected?' here':'')+'" data-lesson="'+i+'" aria-description="'+l.intro+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
+    const l=lessons[i],here=continuing&&lesson===i,passed=done.has(i)
+    const status=here?'Resume':passed?'Completed':''
+    return '<li><button class="scenario'+(passed?' passed':'')+(here?' here':'')+'" data-lesson="'+i+'" aria-description="'+l.intro+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
       handwritten(l.title,row,passed)+'</button></li>'
   }
   learn.style.setProperty('--rows',lessons.length)
@@ -357,7 +366,6 @@ query.onkeydown=e=>{
 function boardMode(name){
   const at=name==='board'
   root.classList.toggle('atBoard',at)
-  root.classList.toggle('inAisle',name==='aisle')
   root.classList.toggle('atDoor',name==='room')
   boardTools.hidden=!at
   clearFilter()
@@ -374,30 +382,10 @@ function toBoard(){
   if(room.view==='board'){showLessons();room.request();return}
   changeView('board')
 }
-function planRoute(n){
-   queued=n
-   root.classList.add('routeActive')
-   const route=$('#route')
-   route.hidden=false
-   route.innerHTML=I(lessons[n].icon)+'<span>'+lessons[n].title+'</span>'+button('resume','Go to console','ArrowRight')
-   $('.pin.touch .tag').innerHTML=I('Footprints')+'Walk to console'
-   showLessons()
-   changeView('aisle')
-}
-function clearRoute(){
-   queued=null
-   $('#route').hidden=true
-   root.classList.remove('routeActive')
-   $('.pin.touch .tag').innerHTML=I('Tablet')+'Touch console'
-}
 function choose(n){
-  const resume=lesson===n&&!complete
-  if(!resume){
-    sound.stop()
-    menu='';complete=false;flash='';lesson='free';state=defaults()
-    renderPractice()
-  }
-  planRoute(n)
+  room.clear()
+  if(lesson===n&&!complete)approach(true)
+  else begin(n,true)
 }
 
 // Meeting state is local and is shared by the console, the display and the 3D scene.
@@ -427,24 +415,17 @@ const scheduled=()=>state.joined&&state.title==='Weekly Sync'
 const elapsed=()=>Math.floor((Date.now()-state.started)/1000)
 const clock=n=>[Math.floor(n/60),n%60].map(t=>('0'+t).slice(-2)).join(':')
 const spark=()=>'<span class="spark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
-function approach(){
- if(queued!==null){
-    if(room.glideToConsole(approach))return
-    const n=queued
-    clearRoute()
-    if(lesson!==n||complete)return begin(n)
- }
+function approach(fromBoard=false){
  closePanel()
  tray();walkMode(false)
  if(dev)closeDevice(false)
  if(lesson===null)lesson='free'
  if(page!=='room')nav('room')
  root.classList.add('exploring')
- room.go('console')
  renderPractice()
+ room.go('console',null,fromBoard)
 }
-function begin(num){
- clearRoute()
+function begin(num,fromBoard=false){
  if(dialog.open)dialog.close()
  $('.toast').hidden=true
  sound.unlock();sound.stop();sound.volume(60)
@@ -452,14 +433,15 @@ function begin(num){
  idx=0;complete=false;flash='';menu=''
  state=defaults()
  sampleProfiles()
- if([1,2,3,5,6].includes(lesson))connect('Weekly Sync',[0,1,2,3],true)
- approach()
+ if([1,2,3,5,6].includes(lesson))connect('Weekly Sync',[0,1,2,3],true,fromBoard)
+ approach(fromBoard)
 }
-function connect(name,ids,ready=false){
+function connect(name,ids,ready=false,fromBoard=false){
  sound.unlock();sound.stop()
  const weekly=name==='Weekly Sync'
  state={...defaults(),vol:state.vol,system:state.system,danish:state.danish,cable:state.cable,joined:true,title:name,started:Date.now(),fac:weekly,people:ready?ids:[],pending:ready?[]:ids.slice(),roster:weekly?[0,1]:[]}
- if(ready)nextLine()
+ if(ready&&fromBoard)state.waitingForSeat=true
+ else if(ready)nextLine()
  else if(ids.length)arrivals()
 }
 function arrivals(){
@@ -534,7 +516,7 @@ function speak(i){
 }
 setInterval(()=>{
  let s=state
- if((!s.local&&!s.joined&&!s.phone)||page!=='room')return
+ if(s.waitingForSeat||(!s.local&&!s.joined&&!s.phone)||page!=='room')return
  let now=Date.now(),t=elapsed()
  const clockEl=$('#surface .clock')
  if(clockEl)clockEl.textContent=clock(t)

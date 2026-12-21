@@ -5,11 +5,12 @@ let names='Delete ArrowUp ArrowDown ArrowLeft ArrowRight ArrowUpRight ChevronLef
 let svg={}
 for(let name of names){if(!icons[name]){console.log('missing',name);continue}svg[name]='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name].map(([el,attr])=>'<'+el+' '+Object.entries(attr).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'}
 let assets={}
-for(let file of ['backdrop.webp','mtrwtouchscreenhome.webp','notes-button-on-ubar.webp','searchname2.webp','searchname3.webp','presentcontentcamera.webp','mtr-display.webp','mtrw-original-png.webp','mtr-gallery.webp','intelliframecamerasettings.webp','recognition-settings.webp','notes-panel-front-of-room.webp','facilitator-in-chat.webp','room-console-homescreen.webp','offline-meeting-facilitator-notes-panel.webp','desktop-recap-notes.webp','tabletop.webp','people.webp','inroom.webp','self.jpg','front.webp','table.webp','touch.png','display.webp','park.webp','herringbone_parquet.webp','white_oak_veneer.webp','oak_veneer_01.webp','oak_veneer_03.webp','inter.woff2','entry.webp','board.webp','approach.webp','caveat.woff2']){
+for(let file of ['backdrop.webp','mtrwtouchscreenhome.webp','notes-button-on-ubar.webp','searchname2.webp','searchname3.webp','presentcontentcamera.webp','mtr-display.webp','mtrw-original-png.webp','mtr-gallery.webp','intelliframecamerasettings.webp','recognition-settings.webp','notes-panel-front-of-room.webp','facilitator-in-chat.webp','room-console-homescreen.webp','offline-meeting-facilitator-notes-panel.webp','desktop-recap-notes.webp','tabletop.webp','people.webp','inroom.webp','self.jpg','front.webp','table.webp','touch.png','display.webp','park.webp','herringbone_parquet.webp','white_oak_veneer.webp','oak_veneer_01.webp','oak_veneer_03.webp','inter.woff2','entry.webp','board.webp','caveat.woff2']){
  let [key,ext]=file.split('.')
  assets[key]='data:'+(ext==='woff2'?'font':'image')+'/'+ext+';base64,'+read('assets/'+file).toString('base64')
 }
 assets.speech=Object.fromEntries(Object.entries(JSON.parse(read('vocal/map.json','utf-8'))).map(([words,path])=>[words,read('vocal/'+path).toString('base64')]))
+assets.walk='data:video/mp4;base64,'+read('assets/walk.mp4').toString('base64')
 assets.mesh=read('assets/room.bin').toString('base64')
 write('src/pack.js','export const assets=window.ROOM_ASSETS, smallIcons='+JSON.stringify(svg))
 const code=await build({entryPoints:['src/app.js'],bundle:true,minify:true,target:'es2020',format:'iife',write:false,legalComments:'inline'})

@@ -8,7 +8,7 @@ Practice running a hybrid meeting in a seven-seat, Blender-rendered meeting room
 
 ## Start practicing
 
-Select **Walk to whiteboard** and tap **Join a scheduled meeting** on the handwritten list. Turn toward the table and select **Walk to console**, then tap **Join** beside Weekly Sync. Follow the step beside the controller. A yellow arrow points to the next control as you work through menus and forms. The wall display updates as you use the controller. An underline marks the task in progress and a check mark shows each task you finish.
+Select **Walk to whiteboard** and tap **Join a scheduled meeting** on the handwritten list. The room turns toward the table and takes you straight to the controller. Tap **Join** beside Weekly Sync. Follow the step beside the controller. A yellow arrow points to the next control as you work through menus and forms. The wall display updates as you use the controller. An underline marks the task in progress and a check mark shows each task you finish.
 
 The ten exercises cover scheduled and instant meetings, joining by ID, microphone and camera controls, HDMI sharing, meeting layouts, Facilitator, recognition, the remote attendee’s view, and in-person notes. See the [practice guide](guide/start-here.txt) for sample details.
 

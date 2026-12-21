@@ -489,7 +489,7 @@ dialog:has(.big-monitor){width:min(90vw,1024px)}
 #output .heading svg{width:17px;height:17px;color:var(--accent)}
 .selfView{width:100%}
 .atConsole~.toast{top:auto;bottom:18px;left:auto;right:16px;max-width:min(230px,calc(var(--screenMargin,25vw) - 15px));font-size:13px;transform:none;padding:11px 15px}
-#room.seated #surface{position:absolute;isolation:isolate;aspect-ratio:auto;transform-origin:50% 50%;transform:perspective(2200px) rotateX(7deg);border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #555459,0 0 0 13px #131317,0 0 0 14px #424043,0 4px 0 14px #141416,0 19px 26px 8px #2c160e65;touch-action:manipulation;container-type:size}
+#room:is(.seated,.approaching) #surface{position:absolute;isolation:isolate;aspect-ratio:auto;transform-origin:50% 50%;transform:perspective(2200px) rotateX(7deg);border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #555459,0 0 0 13px #131317,0 0 0 14px #424043,0 4px 0 14px #141416,0 19px 26px 8px #2c160e65;touch-action:manipulation;container-type:size}
 #room.seated #surface button:focus-visible{outline:3px solid #bbbfff;outline-offset:-3px}
 #room.seated .hinted{outline:3px solid #ffda6d!important;outline-offset:1px;box-shadow:0 0 0 6px #ffc9383d!important;position:relative;z-index:3}
 #room.seated .extraStep.hinted{outline:none!important;box-shadow:none!important}
@@ -818,7 +818,8 @@ dialog:has(.sourceImage){width:fit-content;max-width:96vw}
 
 /* Navigation over the room */
 :root{--bar:0px;--g:clamp(16px,2.1vw,36px);--pane:clamp(306px,25vw,358px)}
-body:has(#room.atConsole){--bar:58px}
+:root{--console-bar:58px}
+body:has(#room.atConsole){--bar:var(--console-bar)}
 header{height:auto;position:fixed;inset:var(--g) var(--g) auto;display:flex;align-items:center;justify-content:space-between;padding:0;gap:8px;pointer-events:none;background:none;border:0;z-index:5}
 header>*{pointer-events:auto}
 header .roomMenu,.roomHelp{background:#ffffffdf;border:1px solid #ffffffaa;backdrop-filter:blur(20px);border-radius:16px;box-shadow:0 4px 18px #241c2719,0 1px 3px #241c270d;height:48px;display:flex;align-items:center;color:#232433;font-size:14px;font-weight:615}
@@ -855,7 +856,7 @@ body:has(#room:is(.atConsole,.walking,.inCall,.pendingStep,.inspecting)) .roomHe
 }
 @media(max-width:625px),(max-height:540px){
  :root{--g:10px}
- body:has(#room.atConsole){--bar:46px}
+ :root{--console-bar:46px}
  body:has(.atConsole) header{padding:0 6px}
  .roomMenu>svg:first-child{width:24px;height:24px}
  header .roomMenu{font-size:13px;padding:0 11px;gap:7px}
@@ -1031,26 +1032,19 @@ body:has(#room.atBoard) .roomMenu:after{content:'Back to room'}
 #room.atDoor .pin.touch .tag{background:#fffffff5;color:#2a2a3c;height:40px}
 #room.atDoor .pin.touch .tag svg{color:var(--accent)}
 #room.atDoor .pin.touch .tag:hover{background:#ecebff}
-#room.atBoard .dots,#room.atBoard #route,#room.atBoard .callstatus,#room.inspecting #route,#room.travelling .dots,#room.routeActive :is(.walkTip,.callstatus,.toggle),#room.atBoard .boardSpot{display:none!important}
+#room.atBoard .dots,#room.atBoard .callstatus,#room.travelling .dots,#room.atBoard .boardSpot{display:none!important}
 #room.atBoard .stage{cursor:default}
 #room:not(.walking) .pin.touch .tag{font-weight:585}
 #room .dock button[data-view=board]:not(.active){color:var(--deep)}
 #room .dock button[data-view=board]:not(.active):hover{background:#eae9ff}
-#room #route{position:absolute;top:var(--g);left:50%;transform:translateX(-50%);padding:6px 6px 6px 15px;display:flex;align-items:center;gap:10px;font-weight:620;font-size:14px;letter-spacing:-.024em;white-space:nowrap;border-radius:28px;box-shadow:0 3px 18px #14112b23;background:#fffffff2}
-#route>svg{color:var(--accent)}
-#route button{border-radius:25px;min-height:35px;font-size:13px;padding:0 14px}
-#room.inAisle #route{padding:12px 20px}
-#room.inAisle #route button{display:none}
-#room.inAisle .pin.touch .tag{font-size:14.5px;height:47px}
 #room.walking .boardSpot{font-size:13px;height:42px}
 #room.walking .boardSpot:before,#room.walking .boardSpot span{display:none}
 #room .pin.touch .tag{touch-action:manipulation}
 #room.walking .boardSpot{opacity:.97}
 #room.unlabelled.walking .boardSpot{display:none}
-body:has(#room.routeActive) .launch,body:has(#room.routeActive) .roomHelp [data-nav=guide]:before{display:none}
 @media(min-width:851px) and (max-width:1160px){#room .dock button:not(.icon){padding:0 10px}}
 @media(max-width:980px){
- #room .callstatus,#room #route{top:calc(var(--g) + 56px)}
+ #room .callstatus{top:calc(var(--g) + 56px)}
  .roomMenu small{display:none}
  .boardTools button span{display:none}
 }
@@ -1061,15 +1055,11 @@ body:has(#room.routeActive) .launch,body:has(#room.routeActive) .roomHelp [data-
  body:has(.atBoard) header .roomHelp span{display:none}
 }
 @media(max-width:720px){
- #room.inAisle .pin.touch .tag{top:53px;display:flex;font-size:13px;height:42px;left:0;transform:translate(-50%,-50%)}
- #room.inAisle .pin.touch .leader{display:none}
  .boardSpot{font-size:13px;height:43px;padding:0 13px}
  .roomMenu .roomBrand{font-size:14px}
  .roomMenu .roomBrand small{display:none}
  #room .dock button:not(.icon){font-size:10px}
  #room .dock svg{width:17px}
- #room #route{font-size:12px;gap:5px;padding-left:9px}
- #room #route button{font-size:11px;padding:0 10px}
  #room.atDoor .pin.touch{display:none}
  body:has(.atBoard) .roomMenu>svg{width:22px;height:22px}
  body:has(.atBoard) .roomMenu{font-size:12px;gap:5px;padding-inline:8px}
@@ -1082,30 +1072,19 @@ body:has(#room.routeActive) .launch,body:has(#room.routeActive) .roomHelp [data-
 @media(max-height:520px){
  #room.atBoard .dock{display:none}
  #room .dock button:not(.icon){font-size:11px;padding:0 7px;gap:4px}
- #room.inAisle .pin.touch .tag{top:39px;font-size:12px;height:35px}
- #room.inAisle .pin.touch{display:flex}
  #room .dock{max-width:calc(100% - 12px);width:max-content}
- #room #route{top:var(--g)}
  #room .callstatus{top:var(--g)}
  #room .boardSpot{height:36px;font-size:12px}
  #room .boardSpot:before,#room .boardSpot span{display:none}
 }
 @media(max-width:580px) and (max-height:520px){#room .dock button:not(.icon){padding:0 5px;font-size:10px}#room .dock svg{display:none}}
-#room.routeActive.walking .pin:not(.touch),#room.routeActive.nearby #route button,#room.routeActive.nearby .pin.touch :is(.leader,.tag){display:none}
-#room.routeActive.nearby #route{padding:10px 18px}
-#room.travelling #route{pointer-events:none}
-#room.routeActive.walking .pin.touch .tag{background:var(--deep);color:white}
-#room.routeActive.walking .pin.touch .tag svg{color:white}
 #room.walking .pin.touch.compact .tag{display:none}
 #room.atBoard #learn button{-webkit-tap-highlight-color:transparent}
-@media(max-height:520px){#room.routeActive.nearby #route button{display:inline-flex}#room.routeActive.nearby #route{padding:4px 4px 4px 10px}}
 @media(max-width:720px) and (max-height:520px){
- #room #route,#room .callstatus{top:calc(var(--g) + 46px)}
+ #room .callstatus{top:calc(var(--g) + 46px)}
  #room .boardSpot{top:70%!important}
 }
 @media(max-width:359px){
- #room #route>svg{display:none}
- #room #route{max-width:96vw;padding-right:6px;flex-wrap:wrap;justify-content:center}
 }
 
 /* Training controls surround the focused Teams video tile. */
@@ -1258,4 +1237,18 @@ body:has(.atConsole) #lessonControls{display:flex;align-items:center;gap:4px;whi
 }
 @media(max-height:390px) and (orientation:landscape){
  .guidedRemote .remoteHint{font-size:12px}
+}
+
+/* One camera move from the board to the live tabletop. */
+#room.approaching>:not(.stage,#surface),body:has(#room.approaching) header{visibility:hidden}
+#room.approaching :is(.dots,.boardSpot){display:none}
+#room.approaching #learn{z-index:1}
+#room.approaching .stage{cursor:default}
+#room.approaching .still{transition:none}
+#room.approaching #surface{transform-origin:0 0;pointer-events:none}
+#room.approaching :is(#learn,#wall){pointer-events:none}
+#room.approaching .crossing{position:absolute;inset:0;object-fit:fill;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #room.arrived #station,body:has(.arrived) header{animation:arrive .2s ease-out}
+ @keyframes arrive{from{opacity:0}to{opacity:1}}
 }
