@@ -6,16 +6,20 @@
 <header>
   <button class="roomMenu" data-nav="learn" aria-label="Go to scenario whiteboard" title="Go to scenario whiteboard (4)"><svg viewBox="0 0 38 36" width="40" height="38" role="img" aria-label="Teams"><defs><linearGradient id="t" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#777bea"/><stop offset="1" stop-color="#4748af"/></linearGradient></defs><circle cx="30.6" cy="8" r="4.25" fill="#5058bd"/><path d="M25 14h10q2 0 2 2v8a6 6 0 0 1-12 0" fill="#5058bc"/><circle cx="20" cy="6.65" r="6" fill="#7b82ea"/><path d="M10 15.8q0-2 2-2h16q2 0 2 2v9.4a10 10 0 0 1-20 0Z" fill="#7b82ea"/><rect x="3" y="10.5" width="19.5" height="20" rx="2.6" fill="#24215c" opacity=".23"/><rect x=".5" y="9" width="20" height="20" rx="2.2" fill="url(#t)"/><path d="M5.55 13.95h9.9m-4.95 0v11.2" stroke="white" stroke-width="2.35"/></svg><span class="roomBrand">Teams Rooms <small>Simulator</small></span><span class="boardLink"><i data-i="Presentation"></i> Whiteboard</span></button>
   <div class="boardTools" hidden>
+    <button id="boardPage" data-action="boardPage"></button>
+    <output id="boardCount"></output>
     <button class="boardFind" aria-label="Search scenarios" title="Search scenarios"><i data-i="Search"></i> <span>Search</span></button>
     <label hidden><i data-i="Search"></i><input aria-label="Search scenarios" placeholder="Search scenarios" autocomplete="off"><button type="button" aria-label="Clear search"><i data-i="X"></i></button></label>
     <button data-action="clearProgress" title="Reset progress" aria-label="Reset progress" hidden><i data-i="RotateCcw"></i></button>
   </div>
   <div id="lessonControls" hidden>
     <span></span>
+    <button data-action="brief" title="What this needs and why" aria-label="What this needs and why"><i data-i="Info"></i></button>
     <button data-action="restart" title="Restart scenario" aria-label="Restart scenario"><i data-i="RotateCcw"></i></button>
     <button data-action="quit" title="End guidance and keep practicing" aria-label="Practice freely"><i data-i="X"></i><span>Practice freely</span></button>
   </div>
   <div class="roomHelp">
+    <button class="launch planOpen" data-action="planner" aria-label="Room planner" title="Room planner"><i data-i="LayoutDashboard"></i><span>Room planner</span></button>
     <button class="launch" data-action="tour" title="Room tour"><i data-i="Route"></i><span>Room tour</span></button>
     <button data-nav="guide" title="Quick guide" aria-label="Quick guide" aria-controls="guide" aria-expanded="false"><i data-i="BookOpen"></i><span>Quick guide</span></button>
     <button data-action="help" title="Help and controls" aria-label="Help and controls"><i data-i="CircleHelp"></i></button>
@@ -25,9 +29,9 @@
  <div class="stage">
   <canvas class="world" aria-label="3D meeting room"></canvas>
   <img class="still" data-img="entry" alt="Danish meeting room with seven chairs and Teams Rooms devices" draggable="false">
-  <canvas hidden id="wall" width="1440" height="810" aria-label="Front of room display"></canvas>
+  <canvas hidden id="wall" width="1920" height="1080" aria-label="Front of room display"></canvas>
   <section id="learn" aria-label="Scenario whiteboard" hidden></section>
-  <button class="boardSpot" aria-label="Walk to the whiteboard" data-nav="learn" hidden><span></span><i data-i="Footprints"></i>Walk to whiteboard<i data-i="ArrowRight"></i></button>
+  <button class="boardSpot" aria-label="Walk to the whiteboard" data-nav="learn" hidden><span></span><i data-i="Footprints"></i>Walk to whiteboard<i data-i="ArrowRight"></i><small>Pick a task. A check mark tracks each one you finish.</small></button>
   <div class="dots"></div>
  </div>
  <div id="surface" class="console" hidden role="region" aria-label="Touch console"></div>

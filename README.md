@@ -10,7 +10,19 @@ Practice running a hybrid meeting in a seven-seat, Blender-rendered meeting room
 
 Select **Walk to whiteboard** and tap **Join a scheduled meeting** on the handwritten list. The room turns toward the table and takes you straight to the controller. Tap **Join** beside Weekly Sync. Follow the step beside the controller. A yellow arrow points to the next control as you work through menus and forms. The wall display updates as you use the controller. An underline marks the task in progress and a check mark shows each task you finish.
 
-The ten exercises cover scheduled and instant meetings, joining by ID, microphone and camera controls, HDMI sharing, meeting layouts, Facilitator, recognition, the remote attendee’s view, and in-person notes. See the [practice guide](guide/start-here.txt) for sample details.
+The whiteboard has **16 exercises**. **More tasks** opens wireless sharing from a laptop or phone, QR join, Direct Guest Join, room cabling and gallery controls. Search covers both pages. Progress stays in this browser.
+
+In **Use Facilitator**, review the organizer’s agenda on a simulated phone, join from the console, check Notes and Chat, then open the recap on the phone. **Try voice and face recognition** lets you change example profiles and room settings to compare speaker attribution with video labels.
+
+## Demonstrate a room to a customer
+
+Open **Room planner** at the entrance or in **Training tools**. Compare four, seven or ten seats in the same Blender room. Switch between one and two displays, try the presentation preview, and compare a marker board with a content camera or a digital board. **Features & requirements** describes each scenario’s benefit and setup. The information button beside a lesson opens its entry.
+
+- **Save room PNG** captures the selected design. Choose **Current room** to include the active meeting.
+- **Save display PNG** in Training tools captures the wall screen at 1920 × 1080. The camera button in Remote view exports the room video with the selected framing and labels.
+- **Choose logo** adds a local image to the home backgrounds for this session. Removing it or reloading restores the original. Check exports for customer branding before sharing.
+
+Configuration previews leave the walkable seven-seat room unchanged. No content is sent to a real meeting or physical device.
 
 ## See the room remotely
 
@@ -41,6 +53,8 @@ npm run build
 ```
 
 The build bundles the room, interface, fonts, and speech clips into `docs/index.html`. The app needs no backend. Open the file locally or use any static server.
+
+For the browser regression test, make Playwright and its Chromium browser available, then run `node test/meeting.cjs`. Set `CHROMIUM` to an existing Chromium executable or `PHOTO=1` to run with the photo fallback.
 
 Every push to `main`, including a merged pull request, runs [Publish simulator](https://github.com/micbou80/teams-rooms-simulator/actions/workflows/publish.yml). The workflow installs locked dependencies, builds the simulator from source, publishes the standalone HTML to the root of `gh-pages` and requests a Pages build if GitHub hasn’t started one. The workflow checks that the live HTML matches the new build byte for byte. The download above uses the same published file.
 

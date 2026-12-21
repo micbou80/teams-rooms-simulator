@@ -1,3 +1,5 @@
+import {personalDevice,connections,guestChoice,guestConsole} from './practice'
+import {openPlanner,showBrief,savePNG,logoOnWall} from './planner'
 import {handwritten} from './marker'
 import {openRemote,updateRemoteSpeaker} from './remote'
 import {sound} from './audio'
@@ -11,7 +13,10 @@ let page='room',tour=-1,dev=null,labels=true,tipTimer=null,lesson=null
 let saved={}
 try{saved=JSON.parse(localStorage.getItem('oresund1'))||{}}catch{}
 let done=new Set(saved.done||[])
+let boardPage=0
 function progress(){
+ $('#boardCount').textContent=done.size+' / '+lessons.length+' done'
+ $('.boardSpot small').hidden=done.size>0
  const p=$('.progress')
  if(p)p.textContent=done.size+' of '+lessons.length+' complete'
  try{localStorage.setItem('oresund1',JSON.stringify({done:[...done]}))}catch{}
@@ -130,7 +135,7 @@ document.addEventListener('click',e=>{
 
 const devices={
  touch:{title:'Touch console',icon:'Tablet',view:'table',summary:'The touch console is where you run the meeting. Find the room’s calendar on the right and controls for new meetings on the left.',hint:'If your meeting is on the calendar, tap Join. If it’s missing, check the room name or use Join with an ID.',action:'Try the console',lesson:0},
- display:{title:'Front display',icon:'Monitor',view:'front',summary:'The wall display shows the room schedule before a meeting. During a call it shows people and shared content. Use the table console to control it.',hint:'Scan the QR code in a real room with your phone to connect using Teams. This sample code is for illustration only.',action:'Try a layout',lesson:3},
+ display:{title:'Front display',icon:'Monitor',view:'front',summary:'The wall display shows the room schedule before a meeting. During a call it shows people and shared content. Use the table console to control it.',hint:'Choose Scan the room QR code under More tasks to practise with a simulated phone.',action:'Try a layout',lesson:3},
  video:{title:'Video bar',icon:'Video',view:'bar',summary:'The bar below the display has a camera, speakers and built-in microphones. Leave a clear line of sight from the camera to every seat.',hint:'Check the camera view before the meeting. Turn the camera off for the whole room using Camera. This does not mute the microphone.',action:'Practice camera controls',lesson:1},
 }
 const sequence=['touch','display','video']
@@ -148,7 +153,7 @@ const lessons=[
  ['unmute','Unmute the room','Tap Mic again when everyone is ready to speak.'],
  ['leave','Leave the meeting','Disconnect this room from the meeting.']],
  tip:'Mic changes what people on the call hear. The volume buttons change how loud they sound in this room.'},
- {title:'Share a laptop screen',icon:'MonitorUp',intro:'Present a sample slide over HDMI and stop sharing safely.',steps:[
+ {title:'Share a laptop with HDMI',icon:'MonitorUp',intro:'Present a sample slide over HDMI and stop sharing safely.',steps:[
  ['cable','Connect a laptop','Select Connect HDMI. Close sensitive windows before sharing.'],
  ['source','Choose the source','Select Share and choose Connected device.'],
  ['share','Present the laptop','Tap Share on the console and choose the connected HDMI source. Check the front display.'],
@@ -170,11 +175,15 @@ const lessons=[
 /** Extra lessons use the very same mounted controller as free exploration. */
 lessons.push(
  {title:'Use Facilitator',icon:'Sparkles',intro:'See the agenda, shared notes and follow-up tasks on the wall.',steps:[
+ ['prepare','Review the agenda','Read the organizer’s plan.'],
+ ['join','Start Weekly Sync','Join from the room.'],
  ['notes','Open meeting notes','The organizer enabled Facilitator for Weekly Sync. Select the notebook on the console. Look at the right side of the display.'],
  ['chat','Check meeting chat','Select Chat. Facilitator shares an agenda here. The room can read the thread. Send prompts from personal Teams.'],
- ['leave','Leave the meeting','Select Leave. Open Recap in the training tools to review the sample notes.']],
+ ['leave','Leave the meeting','Select Leave.'],
+ ['followUp','Read follow-up notes','Check the meeting recap.']],
  tip:'The room shows read-only meeting notes. A licensed organizer or participant can enable Facilitator. Edit notes in Teams on your own device.'},
  {title:'Try voice and face recognition',icon:'ScanFace',intro:'Compare face labels and speaker names in a transcript.',steps:[
+ ['profiles','Match a profile','Compare voice and face results.'],
  ['captions','Show speaker names','Select More, then turn on live captions.'],
  ['namesOff','Compare face labels','Open Camera settings and turn People recognition off.'],
  ['namesOn','Identify people','Turn People recognition back on. Priya enrolled in Teams. Lars has no profile.'],
@@ -205,9 +214,20 @@ lessons.push({title:'Try People Labels remotely',icon:'Monitor',intro:'See the r
  ['framedView','See individual faces','Turn IntelliFrame back on from the room tile menu.'],
  ['leave','Leave the meeting','Go back to the console and leave Weekly Sync.']],
  tip:'The room sends video. Your desktop view can show individual participants or the whole table.'})
+// Keep completed task IDs stable across releases.
+for(const [title,icon,steps] of [
+ ['Cast from a laptop','Laptop',[['laptop','Send a window to the room.'],['endCast','End casting on the laptop.']]],
+ ['Cast from a phone','Smartphone',[['phoneCast','Share your phone screen.'],['endCast','Stop sharing on the phone.']]],
+ ['Scan the room QR code','QrCode',[['scan','Join from your phone calendar.'],['leave','Leave from the room.']]],
+ ['Join a guest meeting','Video',[['guestJoin','Tap Join for the Zoom meeting.'],['leave','Leave the guest meeting.'],['byod','Choose how to share content.']]],
+ ['Connect the room cables','Plug',[['wire','Connect the room equipment.'],['shareMenu','Present over HDMI.'],['stop','End local sharing.'],['unplug','Disconnect the laptop.']]],
+ ['Manage the gallery','LayoutGrid',[['hide','Hide the room preview.'],['show','Restore the preview.'],['muteAll','Mute the other participants.'],['chat','Read the meeting chat.'],['leave','Leave the meeting.']]]
+]){
+ lessons.push({title,icon,intro:steps[0][1],steps:steps.map(([k,t])=>[k,t,t]),tip:steps[0][1]})
+}
 progress()
 const guideItems=[
- ['ListChecks','Which features does this simulator cover?','Walk to the whiteboard to choose from ten scenarios. Select a task, then go to the table and use the touch console. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
+ ['ListChecks','Which features does this simulator cover?','Walk to the whiteboard to choose a task. Use More tasks for casting, QR join, guest meetings, cabling and the gallery. Select a task, then go to the table and use the touch console. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
  ['Monitor','What can I see as a remote attendee?','During a meeting, open Training tools → Remote view. Right-click the room video to hide its panorama or turn off IntelliFrame just for yourself. The simulator also offers a People Labels comparison. In Teams, names depend on the room settings, invitation and enrollment. A participant without a matching profile can appear as a number.',String(remoteLesson)],
  ['UserPlus','How do I manage people in a meeting?','Choose a name on the console. Pin for me changes only this room’s view. Unpin to restore the gallery. If your role allows, you can remove a participant. To invite someone, type their name, select it, then choose Request to join. Search for Mia in the practice room.','8'],
  ['LayoutGrid','Why is Large gallery unavailable?','Large gallery needs at least nine people with their cameras on. This single-display practice room has four remote video participants. During a presentation, use View → Focus on content to hide the gallery.','3'],
@@ -218,12 +238,17 @@ const guideItems=[
  ['NotebookText','Can I take notes without a scheduled meeting?','In supported rooms, use Tap to take notes, notify everyone about transcription, add in-room names and start. Save notes and choose who may access them before leaving. Availability of this preview feature depends on licensing, policies and region. No audio or video is recorded in this simulation.','7'],
  ['CalendarDays','How do I book this room?','In Teams or Outlook, create a Teams meeting. Add the room as a location using the room finder or invite its email address. Send the invitation and check for the room’s acceptance. On arrival, confirm the room name and select Join.','0'],
  ['Hash','My meeting is missing','Check the room name, date and time. If the room wasn’t invited, add it to the invitation and send an update. For a Teams meeting, you can also select Join with an ID on the console and enter the meeting ID and passcode from the invite.','4'],
- ['QrCode','What does the QR code do?','In an equipped room, scan the code using your mobile camera and open Teams. Pick the meeting you want to join with the room or cast from your phone. The options depend on your organization. The sample QR code here is only for display.'],
+ ['QrCode','What does the QR code do?','In an equipped room, scan the code using your mobile camera and open Teams. Pick the meeting you want to join with the room or cast from your phone. The options depend on your organization. Use the phone simulation to practise without your camera. The sample code has no live room behind it.','12'],
  ['AudioLines','How do I prevent echo?','Use the room as the only audio source. When joining on another device in the same room, select Don’t use audio or turn off its mic and speakers. Muting only the laptop mic can still cause echo.','1'],
  ['Mic','People can’t hear us','Check the room’s Mic button. A slash means the room is muted. Unmute it, check that the video bar is clear and ask a remote participant to confirm. If you can’t hear them, turn up room speaker volume.','1'],
  ['Video','How do I check the camera?','Turn on Camera and check the self-view on the wall display. Make sure a laptop lid, bag or other object isn’t blocking the bar. On supported equipment, choose a framing mode from camera settings.','1'],
  ['Laptop','How do I present from a laptop?','Connect the room’s HDMI cable. If sharing doesn’t start automatically, select Share and choose Connected device, then Share. Check the wall display. Stop sharing and disconnect the cable when finished.','2'],
- ['Cast','Can I share without a cable?','On a supported Teams desktop client, open Settings and more, then Cast. Select the nearby room, select content and start casting. Check that Bluetooth is enabled if the room doesn’t appear. Availability varies by device and policy.'],
+ ['Cast','Can I share without a cable?','On a supported Teams desktop client, open Settings and more, then Cast. Select the nearby room, select content and start casting. Check that Bluetooth is enabled if the room doesn’t appear. Availability varies by device and policy.','10'],
+ ['Smartphone','How can I present from my phone?','In an available room, use Teams mobile → More → Cast. If the room is already in your meeting, join on the phone with audio off and share from the meeting controls. Use Training tools for the simulation.','11'],
+ ['Video','When do I need BYOD?','Direct Guest Join lets the room join a supported meeting such as Zoom using its calendar. The provider controls the guest experience. For features requiring a desktop app, connect the laptop to a compatible USB passthrough system and the display. HDMI alone cannot connect the room camera.','13'],
+ ['Plug','Where do the HDMI cables go?','HDMI OUT goes from the room system to a display. HDMI IN receives a presentation from the laptop. Follow the kit manufacturer’s wiring diagram.','14'],
+ ['Users','Who does Mute all affect?','Mute all silences the other people currently connected to the meeting. It leaves the room microphone unchanged. A new participant can join with audio, and people can usually unmute themselves. Use Mic to mute the room.','15'],
+ ['LayoutDashboard','How do I show a customer a setup?','Select Room planner at the entrance or in Training tools. Choose room size, displays and whiteboard. Use the preview menu and Save room PNG. Add a logo for this session. Use Save display PNG to capture a clean image of the wall screen.'],
  ['Monitor','Which layout should I use?','Open View on the in-meeting console. Gallery gives participants their own tiles. Front row places participants near eye level below the content. Available layouts depend on the room configuration.','3'],
  ['Users','How do I start a quick meeting?','Select Meet now on the console. Use the people list to look up someone by name and invite them. Select their name, then Request to join. To finish, select Leave.','8'],
  ['Volume2','How do I get help in a real room?','Check the room’s posted support instructions. The question mark on compatible consoles provides feedback or problem reporting. If a device is offline, contact your organization’s meeting room support team.'],
@@ -322,9 +347,11 @@ function showGuide(){
  }
 }
 // Order the checklist by use case, keeping the IDs of saved lessons stable.
-const plan=[[0,4,8],[1,2,3],[5,6,remoteLesson,7]]
+const plan=[[0,4,8],[1,2,3],[5,6,remoteLesson,7],[10,11,12,13,14,15]]
 const topics=['Join & start','Meeting controls','AI & recognition']
 const keywords=['calendar scheduled booking weekly sync leave first','audio video mute privacy microphone','hdmi presentation powerpoint cable laptop','gallery front row view layout','passcode code missing calendar','notes chat ai','attribution face speaker intelliframe voice','facilitator ai recap transcript','meet now invite people add','remote far-end far end desktop video labels intelliframe framing panorama room camera names participant recognition']
+topics.push('Devices and setup')
+keywords.push('wireless share desktop teams','mobile wireless share smartphone iphone','camera smartphone scan join mobile','direct guest join dgj zoom webex byod','cabling connectivity network hdmi setup','mute all chat hide me preview picture in picture')
 const boardTools=$('.boardTools'),find=$('.boardFind'),searchBox=$('.boardTools label'),query=$('input',searchBox)
 function showLessons(){
   const continuing=inLesson()&&!complete
@@ -334,7 +361,7 @@ function showLessons(){
     return '<li><button class="scenario'+(passed?' passed':'')+(here?' here':'')+'" data-lesson="'+i+'" aria-description="'+l.intro+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
       handwritten(l.title,row,passed)+'</button></li>'
   }
-  learn.style.setProperty('--rows',lessons.length)
+  learn.style.setProperty('--rows',10)
   learn.innerHTML='<span class="progress"></span><ul class="checklist">'+plan.flat().map(task).join('')+
     '</ul><p class="noPicks" hidden>Try “join”, “notes” or “HDMI”.</p>'
   progress()
@@ -344,12 +371,19 @@ function showLessons(){
 query.oninput=()=>{
   const parts=query.value.toLowerCase().trim().split(/\s+/)
   let count=0
-  for(const b of $$('.scenario',learn)){
+  const searching=!!query.value.trim()
+  const rows=$$('.scenario',learn)
+  for(const [index,b] of rows.entries()){
     const i=+b.dataset.lesson
     const text=[lessons[i].title,keywords[i],topics[plan.findIndex(g=>g.includes(i))]].join(' ').toLowerCase()
-    b.disabled=!parts.every(q=>text.includes(q))
-    if(!b.disabled)count++
+    const matches=parts.every(q=>text.includes(q))
+    b.disabled=!matches
+    b.parentNode.hidden=searching?!matches:Math.floor(index/10)!==boardPage
+    if(!b.parentNode.hidden)count++
   }
+  learn.style.setProperty('--rows',searching?Math.max(7,count):boardPage?7:10)
+  $('#boardPage').innerHTML=boardPage?I('ChevronLeft')+'First 10':'More tasks'+I('ChevronRight')
+  $('#boardPage').hidden=searching
   $('.noPicks',learn).hidden=!!count
 }
 find.onclick=()=>{find.hidden=true;searchBox.hidden=false;query.focus()}
@@ -360,7 +394,7 @@ function clearFilter(){
 }
 $('button',searchBox).onclick=()=>{clearFilter();find.focus()}
 query.onkeydown=e=>{
-  if(e.key==='Enter')$('.scenario:enabled',learn)?.click()
+  if(e.key==='Enter')$('li:not([hidden]) .scenario:enabled',learn)?.click()
   if(e.key==='Escape'){e.stopPropagation();clearFilter();find.focus()}
 }
 function boardMode(name){
@@ -372,7 +406,10 @@ function boardMode(name){
   const label=at?'Back to room':'Go to scenario whiteboard'
   $('.roomMenu').setAttribute('aria-label',label)
   $('.roomMenu').title=label
-  if(at)showLessons()
+  if(at){
+    if(inLesson())boardPage=+(lesson>=10)
+    showLessons()
+  }
 }
 function toBoard(){
   if(dialog.open)dialog.close()
@@ -401,13 +438,14 @@ for(const key of ['people','inroom','display']){
  img.onload=()=>{if(page==='room')refreshRoom()}
  img.src=assets[key]
 }
+const brand={logo:null}
 let profiles,policies,recap=null
 function sampleProfiles(){
  profiles=[{voice:true,face:true},{voice:false,face:false}]
  policies={voice:true,face:true}
 }
 sampleProfiles()
-function defaults(){return {phone:false,danish:false,joined:false,local:false,title:'Weekly Sync',mic:true,camera:true,layout:'Gallery',share:false,cable:false,vol:60,people:[],pending:[],chat:false,raised:false,othersMuted:false,caption:false,system:60,frame:true,activeSpeaker:false,enhanced:true,query:'',source:false,incoming:true,pin:null,hide:false,priority:false,fac:false,notes:false,started:0,turn:0,lines:[],speaker:null,last:0,topics:[],roster:[0,1],access:[],reaction:'',pulse:0,paused:false}}
+function defaults(){return {phone:false,danish:false,joined:false,local:false,title:'Weekly Sync',mic:true,camera:true,layout:'Gallery',share:false,cable:false,vol:60,people:[],pending:[],chat:false,raised:false,muted:new Set(),caption:false,system:60,frame:true,activeSpeaker:false,enhanced:true,query:'',source:false,incoming:true,pin:null,hide:false,priority:false,fac:false,notes:false,started:0,turn:0,lines:[],speaker:null,last:0,topics:[],roster:[0,1],access:[],reaction:'',pulse:0,paused:false}}
 let state=defaults()
 const active=()=>state.joined||state.share||state.local||state.phone
 const inLesson=()=>typeof lesson==='number'
@@ -433,13 +471,14 @@ function begin(num,fromBoard=false){
  idx=0;complete=false;flash='';menu=''
  state=defaults()
  sampleProfiles()
- if([1,2,3,5,6].includes(lesson))connect('Weekly Sync',[0,1,2,3],true,fromBoard)
+ if(lesson===13)state.guestInvite=true
+ if([1,2,3,6,15].includes(lesson))connect('Weekly Sync',[0,1,2,3],true,fromBoard)
  approach(fromBoard)
 }
-function connect(name,ids,ready=false,fromBoard=false){
+function connect(name,ids,ready=false,fromBoard=false,guest=false){
  sound.unlock();sound.stop()
  const weekly=name==='Weekly Sync'
- state={...defaults(),vol:state.vol,system:state.system,danish:state.danish,cable:state.cable,joined:true,title:name,started:Date.now(),fac:weekly,people:ready?ids:[],pending:ready?[]:ids.slice(),roster:weekly?[0,1]:[]}
+ state={...defaults(),vol:state.vol,system:state.system,danish:state.danish,cable:state.cable,joined:true,guest,title:name,started:Date.now(),fac:weekly,people:ready?ids:[],pending:ready?[]:ids.slice(),roster:weekly?[0,1]:[]}
  if(ready&&fromBoard)state.waitingForSeat=true
  else if(ready)nextLine()
  else if(ids.length)arrivals()
@@ -466,8 +505,8 @@ function updateList(){
  }
 }
 function canName(i){return policies.voice&&profiles[i].voice&&state.roster.includes(i)}
-function speaker(i){return canName(i)?locals[i]:!policies.voice?'Conf Room Rainier':'Speaker '+(i+1)}
-function faceName(i){return state.frame&&policies.face?(canName(i)&&profiles[i].face?locals[i]:'Participant '+(i+1)):''}
+function speaker(i){return canName(i)?locals[i]:'Speaker '+(i+1)}
+function faceName(i){return state.frame&&policies.face?(state.roster.includes(i)&&profiles[i].face?locals[i]:'Participant '+(i+1)):''}
 // Scripted agenda. A negative source denotes a speaker at the conference table.
 const talk=[
  [0,'Let’s review the pilot for the new meeting rooms.','Review the room pilot and agree on a launch date.'],
@@ -487,7 +526,7 @@ const talk=[
 const localTalk=[talk[1],[-2,'Let’s have a quick demo on Friday.','Hold a demo on Friday.'],talk[6],talk[3],[-1,'I’ll check the microphone before the demo.','Check the microphone.',true],talk[8]]
 function utter([id,words,summary,todo]){
  const s=state
- if(id<0?!s.mic:s.othersMuted||!s.people.includes(id))return false
+ if(id<0?!s.mic:s.muted.has(id)||!s.people.includes(id))return false
  const name=id<0?speaker(-1-id):people[id]
  s.last=Date.now();s.speaker=id
  sound.say(id,words)
@@ -497,7 +536,7 @@ function utter([id,words,summary,todo]){
 }
 function nextLine(){
  let s=state,script=s.local?localTalk:talk
- if(!s.local&&!s.people.length)return
+ if(!s.local&&(!s.people.length||s.guest))return
  while(s.turn<script.length){
    const line=script[s.turn++]
    if(utter(line))break
@@ -521,10 +560,13 @@ setInterval(()=>{
  const clockEl=$('#surface .clock')
  if(clockEl)clockEl.textContent=clock(t)
  if(s.reaction&&now>s.pulse+3900)s.reaction=''
- if(!s.phone&&now-s.last>=7000){
+ if(!s.phone&&!s.guest&&now-s.last>=7000){
    s.speaker=null
    if(s.joined||s.mic)nextLine()
-   if(!s.local&&s.speaker===null&&s.people.length>1&&!s.othersMuted&&s.turn>=talk.length)s.speaker=s.people[Math.floor(t/7)%s.people.length]
+   if(!s.local&&!s.guest&&s.speaker===null&&s.people.length>1&&s.turn>=talk.length){
+     const speaking=s.people.filter(i=>!s.muted.has(i))
+     if(speaking.length)s.speaker=speaking[Math.floor(t/7)%speaking.length]
+   }
    s.last=now
    syncOutput()
  }
@@ -536,6 +578,8 @@ function check(action,msg=''){
  flash=msg
  if(expected&&expected===action){
     idx++
+    // A learner can mute the roster before opening View.
+    if(lessons[lesson].steps[idx]?.[0]==='muteAll'&&state.people.length&&state.people.every(id=>state.muted.has(id)))idx++
     if(idx===lessons[lesson].steps.length){
        complete=true;done.add(lesson);showLessons()
     }
@@ -547,12 +591,16 @@ const homeKeys=[
  ['meet','Meet now','Video'],['call','Call','Phone'],['shareMenu','Share','MonitorUp'],
  ['id','Join with an ID','Hash'],['language','Language','Languages'],['more','More','Ellipsis']
 ]
+function roomTime(){return lesson===12?'8:55 AM':'8:41 AM'}
 function homeScreen(){
+ const guest=state.guestInvite
+ const subject=guest?'Partner review · Zoom':'Weekly Sync'
+ const time=roomTime()
  return '<div class="homeUI" style="background-image:linear-gradient(100deg,#18132652,#1012260d),url('+assets.backdrop+')">'+
  '<div class="homeLeft"><div class="homeInfo"><div class="sampleQR" title="Sample QR code for illustration"><img alt="Sample QR code" src="'+assets.touch+'"></div>'+
- '<div><small>MONDAY, JUNE 12</small><strong>8:41 AM</strong><span>Conf Room Rainier</span></div></div>'+
+ '<div><small>MONDAY, JUNE 12</small><strong>'+time+'</strong><span>Conf Room Rainier</span></div>'+(brand.logo?'<img class="brandMark" alt="Customer logo" src="'+brand.logo.src+'">':'')+'</div>'+
  '<div class="homeGrid">'+homeKeys.map(([key,label,icon])=>'<button data-sim="'+(key==='shareMenu'&&state.share?'stop':key)+'"><span>'+I(key==='shareMenu'&&state.share?'ScreenShareOff':icon)+'</span>'+(key==='shareMenu'&&state.share?'Stop sharing':label)+'</button>').join('')+'</div></div>'+
- '<div class="calendarUI"><section><div class="calText"><b>Weekly Sync</b><span>9:00 AM – 10:00 AM</span><span>Aaron Buxton</span></div><button class="joinNow" data-sim="join" aria-label="Join Weekly Sync">Join</button></section>'+
+ '<div class="calendarUI"><section><div class="calText"><b>'+subject+'</b><span>9:00 AM – 10:00 AM</span><span>Aaron Buxton</span></div><button class="joinNow" data-sim="'+(guest?'guestJoin':'join')+'" aria-label="Join '+subject+'">Join</button></section>'+
  '<button data-sim="scrum"><span><b>Daily SCRUM</b><small>10:00 AM – 11:00 AM</small></span>'+I('ChevronRight')+'</button>'+
  '<button disabled><span><b>Available</b><small>11:00 AM – 12:00 PM</small></span></button>'+
  '<button data-sim="quarter"><span><b>Quarter Review</b><small>12:00 PM – 1:00 PM</small></span>'+I('ChevronRight')+'</button></div>'+
@@ -562,10 +610,10 @@ function homeScreen(){
 
 function roster(){
  const s=state
- return '<div class="roster"><div class="nameBar"><label class="invite"><input id="findPerson" placeholder="Type a name" aria-label="Type a name" autocomplete="off">'+I('Search')+'</label></div><div class="matches" hidden></div><div class="rosterList"><div class="participants">⌄ &nbsp;In the meeting ('+(s.people.length+1+(s.fac?1:0))+')'+(s.people.length?'<button data-sim="muteAll" '+(s.othersMuted?'disabled':'')+'>Mute all</button>':'')+'</div>'+
+ return '<div class="roster"><div class="nameBar"><label class="invite"><input id="findPerson" placeholder="Type a name" aria-label="Type a name" autocomplete="off">'+I('Search')+'</label></div><div class="matches" hidden></div><div class="rosterList"><div class="participants">⌄ &nbsp;In the meeting ('+(s.people.length+1+(s.fac?1:0))+')'+(s.people.length?'<button data-sim="muteAll" '+(s.people.every(i=>s.muted.has(i))?'disabled':'')+'>Mute all</button>':'')+'</div>'+
  (s.fac?'<button class="person agent" data-sim="manage" aria-label="Manage Facilitator">'+spark()+'Facilitator</button>':'')+
  '<button class="person" data-sim="self"><span class="avatar">CR</span>Conf Room Rainier '+(s.raised?I('Hand'):'')+I(s.mic?'Mic':'MicOff')+'</button>'+
- s.people.map(i=>'<button class="person" data-sim="member'+i+'">'+pill(i)+'<span>'+people[i]+(i===0&&scheduled()?'<small>Organizer</small>':'')+'</span>'+I(s.othersMuted?'MicOff':'Mic')+'</button>').join('')+
+ s.people.map(i=>'<button class="person" data-sim="member'+i+'">'+pill(i)+'<span>'+people[i]+(i===0&&scheduled()?'<small>Organizer</small>':'')+'</span>'+'<span class="micState" aria-label="'+(s.muted.has(i)?'Muted':'Unmuted')+'">'+I(s.muted.has(i)?'MicOff':'Mic')+'</span>'+'</button>').join('')+
  s.pending.map(i=>'<div class="person waiting">'+pill(i)+people[i]+' · Joining…</div>').join('')+'</div></div>'
 }
 function configureSearch(){
@@ -598,7 +646,7 @@ function simButton(id,name,icon,cl=''){
 }
 function inMeeting(){
  let s=state
- return '<div class="inmeeting"><div class="inmain"><strong>8:41 AM</strong><small>Conf Room Rainier</small><h2>'+s.title+'</h2><p class="idtext">'+I('Hash')+' Meeting ID: &nbsp;123 456 7890</p></div>'+roster()+
+ return '<div class="inmeeting"><div class="inmain"><strong>'+roomTime()+'</strong><small>Conf Room Rainier</small><h2>'+s.title+'</h2><p class="idtext">'+I('Hash')+' Meeting ID: &nbsp;123 456 7890</p></div>'+roster()+
  '<div class="meetingbar">'+simButton('layout','View','LayoutGrid')+'<span class="clock">'+clock(elapsed())+'</span><div class="spacer"></div>'+
  simButton('chat',s.chat?'Hide chat':'Show chat','MessageSquare',s.chat?'on':'')+simButton('hand',s.raised?'Lower hand':'Raise hand','Hand',s.raised?'on':'')+
  simButton('react','Reactions','Smile')+(scheduled()?simButton('notes',s.notes?'Hide meeting notes':'Meeting notes','NotebookText',s.notes?'on':''):'')+simButton('more','More','Ellipsis')+
@@ -765,9 +813,11 @@ function cover(ctx,img,x,y,w,h,src=[0,0,img.width,img.height]){
  const ratio=Math.max(w/sw,h/sh)
  ctx.drawImage(img,sx+(sw-w/ratio)*.5,sy+(sh-h/ratio)*.42,w/ratio,h/ratio,x,y,w,h)
 }
-function paintDisplay(canvas){
- const s=state,ctx=canvas.getContext('2d')
- ctx.setTransform(1.5,0,0,1.5,0,0)
+function paintDisplay(canvas,s=state){
+ const ctx=canvas.getContext('2d')
+ ctx.setTransform(canvas.width/960,0,0,canvas.height/540,0,0)
+ ctx.imageSmoothingEnabled=true
+ ctx.imageSmoothingQuality='high'
  const box=(x,y,w,h,c,r=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
  const text=(str,x,y,size,c='#fff',align='left',weight=500)=>{if(s.danish&&Object.hasOwn(deskDa,str))str=deskDa[str];ctx.fillStyle=c;ctx.textAlign=align;ctx.font=weight+' '+size+'px Inter, sans-serif';ctx.fillText(str,x,y)}
  const para=(str,x,y,w,size,c='#eee')=>{
@@ -781,17 +831,17 @@ function paintDisplay(canvas){
    return y+size*1.35
  }
  const person=(n,x,y,w,h)=>{
-   const img=photos.people,a=img.width/2,b=img.height/2,sz=Math.min(17,w/10)
+   const img=photos.people,a=img.width/2,b=img.height/2,sz=Math.min(17,(w-28)/(s.muted.has(n)?10.8:7))
    ctx.save()
    box(x,y,w,h,'#34343c',5)
    ctx.clip()
    if(s.incoming)cover(ctx,img,x,y,w,h,[a*(n%2)+2,b*Math.floor(n/2)+2,a-4,b-4])
    else text(initials(people[n]),x+w/2,y+h*.55,Math.min(w,h)*.23,swatches[n],'center',600)
-   let label=people[n]+(s.othersMuted?' · muted':'')
+   let label=people[n]+(s.muted.has(n)?' · muted':'')
    ctx.font='500 '+sz+'px Inter, sans-serif'
    box(x+8,y+h-sz-17,ctx.measureText(label).width+14,sz+9,'#17171bcc',4)
    text(label,x+15,y+h-15,sz)
-   if(s.speaker===n&&!s.othersMuted){ctx.strokeStyle='#9997ff';ctx.lineWidth=7;ctx.strokeRect(x,y,w,h)}
+   if(s.speaker===n&&!s.muted.has(n)){ctx.strokeStyle='#9997ff';ctx.lineWidth=7;ctx.strokeRect(x,y,w,h)}
    ctx.restore()
  }
  const emblem=(x,y,n)=>{
@@ -806,7 +856,7 @@ function paintDisplay(canvas){
    box(x,y,w,h,'#343441',5);ctx.clip()
    if(s.camera)cover(ctx,photos.inroom,x,y,w,h)
    else text('CR',x+w/2,y+h*.54,Math.min(w,h)*.2,'#ddd','center')
-   const sz=Math.max(9,Math.min(w*.075,16))
+   const sz=Math.max(8,Math.min(w*.075,16))
    box(x+5,y+h-2*sz-2,sz*10,1.7*sz,'#16161cc9',3)
    text('Conf Room Rainier',x+8,y+h-sz*.8,sz)
    ctx.restore()
@@ -820,8 +870,19 @@ function paintDisplay(canvas){
    text(clock(elapsed()),480,389,20,'#dfdfdf','center')
    return
  }
- if(!active()){
+ if(!s.joined&&!s.local&&!s.share){
    cover(ctx,photos.display,0,0,960,540)
+   if(s===state&&lesson===12){
+     box(173,68,162,43,'#79554f',4)
+     text('8:55 AM',177,100,30,'white','left',640)
+   }
+   if(s.guestInvite){
+     box(633,98,277,171,'#18363f',6)
+     text('Partner review',647,128,20,'white','left',630)
+     text('9:00 AM – 10:00 AM',647,155,15)
+     text('Zoom',647,187,17,'#b3d4ff')
+   }
+   if(brand.logo)logoOnWall(ctx,brand.logo)
    emblem(480,500,24)
    text('Take notes with Facilitator',480,527,11,'#fff','center')
    return
@@ -850,7 +911,9 @@ function paintDisplay(canvas){
    }
    if(s.share){
      ctx.save()
-     ctx.translate(0,top);ctx.scale(w/960,area/540)
+     const scale=Math.min(w/960,area/540)
+     ctx.translate((w-960*scale)/2,top+(area-540*scale)/2)
+     ctx.scale(scale,scale)
      box(0,0,960,540,'#f1ede5',5)
      box(40,55,7,425,'#5d56bf')
      text('NORTH   /   STUDIO',93,124,21,'#5d56bf','left',720)
@@ -860,18 +923,23 @@ function paintDisplay(canvas){
      ctx.restore()
    }else if(!visible.length){
      if(!s.hide)self(0,top,w,area)
+     else text('Waiting for others to join…',w/2,top+area/2,23,'#efeff6','center')
    }else if(front||s.pin!==null){
      if(focus===-1)self(0,top,w,area-2)
      else person(focus,0,top,w,area-2)
    }else{
      let cols=solo?1:2,rows=Math.ceil(visible.length/cols)
-     const rail=solo||s.hide?0:(s.priority?110:166)
-     const cw=(w-rail)/cols,ch=area/rows
+     const cw=w/cols,ch=area/rows
      visible.forEach((n,i)=>person(n,i%cols*cw+(i===2&&visible.length===3?cw/2:0),top+Math.floor(i/cols)*ch,cw-3,ch-3))
-     if(!s.hide){
-       const sw=solo?Math.round(w*.22):rail
-       self(w-sw-2,base-sw*.565-3,sw-2,sw*.565)
-     }
+   }
+   if(!s.hide&&visible.length&&!s.share&&s.pin!==-1){
+     const sw=Math.min(w*(solo||front||s.pin!==null ? .21 : .155),s.priority?94:188),sh=sw*9/16
+     const x=w-sw-12,y=top+area-sh-12
+     ctx.save()
+     ctx.shadowColor='#080812b0';ctx.shadowBlur=15
+     box(x-2,y-2,sw+4,sh+4,'#dedee8',7)
+     ctx.restore()
+     self(x,y,sw,sh)
    }
    if(strip){
      let cw=Math.min(248,(w-5)/visible.length)
@@ -886,7 +954,7 @@ function paintDisplay(canvas){
    box(w,53,960-w,1,'#404045')
    if(s.chat){
      text('Meeting started',x,91,16,'#bcbcc4')
-     if(scheduled()){
+     if(s.title==='Weekly Sync'){
        text('✦   Facilitator',x,132,17,'#b8b6ff')
        para('Here’s the agenda for our meeting.',x,163,242,16)
        text('•   Room pilot  (2 min)',x,225,16)
@@ -941,7 +1009,7 @@ function copyDisplay(){
 function refreshRoom(){
  paintDisplay(wall)
  copyDisplay()
- room.screensChanged(active(),{display:wall})
+ room.screensChanged(active()||!!brand.logo,{display:wall})
  root.classList.toggle('inCall',active())
  const status=$('.callstatus')
  const guiding=inLesson()&&!complete
@@ -966,8 +1034,9 @@ function guideTarget(a){
     return menu?'dismiss':'remote'
  }
  if(menu){
-    const paths={layout:['gallery','front'],id:['idJoin'],shareMenu:['share','source','cable'],take:['startLocal'],saveLocal:['sendLocal'],cameraSettings:['frameOff','namesOff','namesOn'],more:['captions'],request:['request']}
+    const paths={layout:['gallery','front','hide','show'],id:['idJoin'],shareMenu:['share','source','cable'],take:['startLocal'],saveLocal:['sendLocal'],cameraSettings:['frameOff','namesOff','namesOn'],more:['captions'],request:['request']}
     if(!paths[menu]?.includes(a))return 'dismiss'
+    if(a==='show')return 'hide'
     if(a==='sendLocal'&&!state.access.length)return 'pick0'
     if(a==='startLocal'&&!state.roster.length)return 'pick0'
     if(a==='namesOff'||a==='namesOn')return !state.enhanced?'enhance':!state.frame?'frame':'recognize'
@@ -983,15 +1052,18 @@ function guideTarget(a){
  if(['namesOff','namesOn','frameOff'].includes(a))return state.camera?'cameraSettings':'cam'
  if(a==='select'||a==='request')return 'find'
  
+ if(a==='shareMenu'&&lesson===14&&!state.cable)return 'cable'
  if(a==='source'||a==='share')return !state.cable?'cable':'shareMenu'
  if(a==='idJoin')return 'id'
- if(a==='front'||a==='gallery')return 'layout'
+ if(['front','gallery','hide','show'].includes(a))return 'layout'
  return {mute:'mic',unmute:'mic',camOn:'cam',camOff:'cam',unplug:'cable'}[a]||a
 }
 // Describe the next available control. A step may include opening a menu,
 // choosing an option and confirming it, each with a different target.
 function hintText(target){
  const hints={
+    hide:state.hide?'Switch <b>Hide me</b> off to restore your preview.':'Turn on <b>Hide me</b>. Watch the room preview.',
+    muteAll:'Tap <b>Mute all</b> above the guest list.',
     join:'Tap <b>Join</b> next to Weekly Sync.',
     leave:'Tap <b>Leave</b> to disconnect the room.',
     mic:state.mic?'Tap <b>Mic</b> to mute the room.':'Tap <b>Mic</b> to unmute the room.',
@@ -1007,7 +1079,7 @@ function hintText(target){
     id:'Tap <b>Join with an ID</b>.',
     idJoin:'Enter meeting ID <b>123 456 7890</b>.',
     notes:'Tap <b>Notes</b> to see them on the wall.',
-    chat:'Tap <b>Chat</b> to read the agenda.',
+    chat:state.chat?'Close <b>Chat</b>, then reopen it.':'Tap <b>Chat</b> to read the agenda.',
     more:'Tap <b>More</b> to find live captions.',
     captions:'Select <b>Turn on live captions</b>.',
     cameraSettings:'Tap the arrow beside <b>Camera</b>.',
@@ -1041,9 +1113,9 @@ function task(){
     return '<div class="task complete"><span class="overline">'+I('CircleCheck')+'Scenario complete</span><div class="actions">'+button('back','Whiteboard','Presentation')+(lesson===7?button('review','Recap','','secondary'):button('restart','Replay','','secondary'))+'</div></div>'
  }
  const target=guideTarget(l.steps[idx][0])
- const side={remote:'Remote view',cable:state.cable?'Disconnect HDMI':'Connect HDMI'}
+ const side={prepare:'Agenda',followUp:'Recap',profiles:'Profiles',laptop:'Laptop',phoneCast:'Phone',scan:'Scan QR',endCast:state.cast==='phoneCast'?'Phone':'Laptop',wire:'Cables',byod:'Compare',remote:'Remote view',cable:state.cable?'Disconnect HDMI':'Connect HDMI'}
  const extra=needsCable?'cable':!menu&&side[target]?target:null
- const footer=extra?'<button class="extraStep" data-sim="'+extra+'">'+I(extra==='remote'?'Monitor':'Cable')+side[extra]+'</button>':''
+ const footer=extra?'<button class="extraStep" data-sim="'+extra+'">'+I(({profiles:'ScanFace',remote:'Monitor',cable:'Cable',wire:'Plug',byod:'Laptop',laptop:'Laptop',endCast:state.cast==='laptop'?'Laptop':'Smartphone'})[extra]||'Smartphone')+side[extra]+'</button>':''
  const ticks=l.steps.map((_,i)=>'<span class="'+(i<=idx?'filled':'')+'"></span>').join('')
  return '<div class="task"><div class="stepCount">Step '+(idx+1)+' of '+l.steps.length+
         '<div class="stepbar" aria-hidden="true">'+ticks+'</div></div><p>'+hintText(extra||target)+'</p>'+footer+'</div>'
@@ -1080,10 +1152,20 @@ markerLayout.observe(surface)
 surface.addEventListener('scroll',pointToControl,true)
 function roomTools(){
  const kit=$('#kit')
- kit.innerHTML=(!state.local&&!state.phone?'<button data-sim="cable">'+I('Cable')+(state.cable?'Disconnect HDMI':'Connect HDMI')+'</button>':'')+
+ const tool=(key,name,icon)=>'<button data-sim="'+key+'">'+I(icon)+name+'</button>'
+ const idle=!active()
+ const wireless=state.cast?tool('endCast','Stop wireless sharing','Cast'):
+   (idle||state.joined&&!state.share)&&!inLesson()?
+   tool(idle?'laptop':'shareLaptop',idle?'Cast from laptop':'Share from laptop','Laptop')+
+   tool(idle?'phoneCast':'sharePhone',idle?'Cast from phone':'Share from phone','Smartphone')+
+   (idle?tool('scan','Scan room QR','QrCode'):''):''
+ kit.innerHTML=(state.guest?tool('byod','Guest join or BYOD?','Laptop'):
+   ((!state.local&&!state.phone&&!state.cast?'<button data-sim="cable">'+I('Cable')+(state.cable?'Disconnect HDMI':'Connect HDMI')+'</button>':'')+
  '<button data-sim="profiles">'+I('ScanFace')+'People & recognition</button>'+
  '<button data-sim="recap">'+I('NotebookText')+(state.joined||state.local?'Notes & transcript':'Recap')+'</button>'+
- (state.joined?button('remote','Remote view','Monitor',''):'')+button('enlarge','Enlarge wall display','Maximize','')
+ (state.joined?button('remote','Remote view','Monitor',''):'')+wireless))+
+ button('enlarge','Enlarge wall display','Maximize','')+button('capture','Save display PNG','Camera','')+
+ button('planner','Room planner','LayoutDashboard','')+button('brief','Features & requirements','ListChecks','')
  const audio=$('#sampleSound')
  audio.innerHTML=I(sound.enabled?'Volume2':'VolumeX')
  audio.setAttribute('aria-pressed',String(sound.enabled))
@@ -1096,7 +1178,7 @@ function tray(open=false){
 function renderPractice(){
 
  const l=inLesson()?lessons[lesson]:null
- const desk=state.local||state.phone?sessionScreen():state.joined?inMeeting():homeScreen()
+ const desk=state.guest?guestConsole(state):state.local||state.phone?sessionScreen():state.joined?inMeeting():homeScreen()
  surface.innerHTML=desk+menuBody()
  surface.lang=state.danish?'da':'en'
  localize(surface)
@@ -1108,7 +1190,7 @@ function renderPractice(){
  coach.hidden=!coach.innerHTML
  root.classList.toggle('guided',!!l)
  root.classList.toggle('finished',complete)
- root.classList.toggle('showCamera',state.joined&&(!l||lesson===1||lesson===6))
+ root.classList.toggle('showCamera',state.joined&&!state.hide&&!state.guest&&(!l||lesson===1||lesson===6))
  roomTools()
  room.relayout()
  configureSearch()
@@ -1156,7 +1238,7 @@ function preview(){
  const advance=action=>{if(step()?.[0]===action)check(action)}
  if(state.camera&&state.frame&&policies.face)advance('remote')
  room.clear()
- openRemote({dialog,state,faceName,recognition:policies.face,advance,
+ openRemote({dialog,state,photo:photos.inroom,faceName,recognition:policies.face,advance,
    guidance:()=>guided()?{step:step(),index:idx+1,total:lessons[lesson].steps.length}:null})
 }
 function setProfile(i,feature){
@@ -1180,9 +1262,13 @@ function profileDialog(){
     return '<div class="profile"><div class="heading"><b>'+name+'</b>'+((s.local||s.joined)?'<button data-action="talk" data-index="'+i+'" class="text-btn" '+(!s.mic?'disabled':'')+'>'+I('MessageSquare')+'Say sample line</button>':'')+'</div><div class="profileOpts">'+row+'</div>'+((s.joined||s.local)?'<p>Transcript · '+speaker(i)+(s.joined?' &nbsp; / &nbsp; Video · '+(!s.camera?'Off':faceName(i)||'Room'):'')+'</p>':'')+'</div>'
  }).join('')
  const status=s.local?'Only people added before starting are eligible for voice attribution.':scheduled()?'Both people were invited. Face labels require Cloud IntelliFrame and an active camera.':s.joined?'This meeting has no matched room invitees. Join Weekly Sync to try recognition.':'Join Weekly Sync to compare names with anonymous speakers.'
- modal('People & recognition','<div class="profiles"><span class="overline">Training example</span><p>Compare fictional profiles. In personal Teams, open <b>Settings → Recognition</b> to opt in. Create a voice profile before a face profile. No biometric data is used here.</p>'+switches+
+ const compare=lesson===6&&idx===0
+ const enabled=['voice','face'].map(feature=>'<button class="opt" data-action="roomRecognition" data-feature="'+feature+'" aria-pressed="'+policies[feature]+'">'+I(policies[feature]?'CircleCheck':'Circle')+(feature==='voice'?'Voice':'Face')+' '+(policies[feature]?'on':'off')+'</button>').join('')
+ modal('People & recognition','<div class="profiles"><span class="overline">Training example</span><p>In personal Teams, use <b>Settings → Recognition</b>. Voice identifies speakers in the transcript. Add a face profile to show names on video. Try changing Lars’s profile below. These examples use no biometrics.</p>'+
+ '<strong>Room settings</strong><div class="profileOpts">'+enabled+'</div>'+
+ (s.joined?'<div class="profileFeed">'+cameraFeed()+'</div>':'')+switches+
  ((s.joined||s.local)?'<div id="liveLog">'+lineHTML(s.lines.at(-1))+'</div>':'')+
- '<p>'+(s.mic?status:'Unmute the room microphone to try a sample line.')+'</p></div>'+personalExample(9)+'<div class="actions">'+button('close','Back to console','Check')+'</div>')
+ '<p>'+(s.mic?status:'Unmute the room microphone to try a sample line.')+'</p><p>Teams Rooms Pro admins can configure <b>Rooms → Settings → Recognition</b> in Pro Management. In the meeting, compare <b>Camera → People recognition</b> with <b>More → Live captions</b>.</p></div>'+personalExample(9)+'<div class="actions">'+button('profileDone',compare?'Continue with only Priya enrolled':'Back to console','Check')+'</div>')
 }
 function reportBody(r){
  let notes=r.topics.filter(x=>!x.todo),tasks=r.topics.filter(x=>x.todo)
@@ -1205,7 +1291,7 @@ function join(action,name,peopleIds=[0,1,2,3]){
 function finish(action,save=true){
  sound.stop()
  let s=state
- if(save)recap=s
+ if(save&&!s.guest)recap=s
  state={...defaults(),vol:s.vol,system:s.system,danish:s.danish,cable:s.cable}
  menu=''
  check(action,action==='leave'?'You left the meeting.':save?'Notes saved to the sample recap.':'Unsaved notes discarded.')
@@ -1216,6 +1302,26 @@ function simulate(action){
  if(action==='remote')return preview()
  if(action==='profiles')return profileDialog()
  if(action==='recap')return review()
+ if(action==='wire')return connections({dialog,modal,finish:()=>{state.cable=true;menu='';check('wire')}})
+ if(action==='byod')return guestChoice({dialog,modal,finish:check})
+ if(['laptop','phoneCast','scan','prepare','followUp','endCast','shareLaptop','sharePhone'].includes(action)){
+    const cast=state.cast
+    return personalDevice({dialog,modal,mode:action,cast,recap,wall,finish:mode=>{
+       menu=''
+       if(mode==='scan'){
+          join('scan','Weekly Sync')
+          toast('Room connected. Your phone joined in companion mode.')
+          return
+       }
+       if(mode==='endCast'){
+          state.cast=null;state.share=false
+          if(state.layout==='Focus')state.layout='Gallery'
+       }else if(['laptop','phoneCast','shareLaptop','sharePhone'].includes(mode)){
+          state.cast=mode;state.share=true
+       }
+       check(mode)
+    }})
+ }
  if(complete){lesson='free';complete=false}
  let s=state
  
@@ -1231,12 +1337,18 @@ function simulate(action){
  if(action==='english'||action==='danish'){
     s.danish=action==='danish';menu='';flash='';renderPractice();return
  }
- if(inLesson()&&!s.joined&&!s.local&&['join','meet','id','call','take','shareMenu'].includes(action)){
-    const path={0:'join',4:'id',7:'take',8:'meet',[remoteLesson]:'join'}[lesson]
+ if(inLesson()&&!s.joined&&!s.local&&['join','meet','id','call','take','shareMenu','guestJoin'].includes(action)){
+    const path={idJoin:'id',startLocal:'take'}[expected]||expected
     if(action!==path){
       modal('Switch to free practice?', '<p>That opens a different activity. You can stay with this scenario or switch to free practice to try it.</p><div class="actions">'+button('close','Stay in scenario','','secondary')+'<button class="primary" data-detour="'+action+'">Try it freely</button></div>')
       return
     }
+ }
+ if(s.cast&&!s.joined&&['join','meet','call','take','id'].includes(action))return simulate('endCast')
+ if(action==='guestJoin'){
+    connect('Partner review',[0,1,2,3],true,false,true)
+    menu=''
+    return check('guestJoin')
  }
  if(action==='join')return join('join','Weekly Sync')
  if(action==='meet')return join('meet','Meeting with Conf Room Rainier',[])
@@ -1253,7 +1365,6 @@ function simulate(action){
      if(s!==state||!s.pending.includes(id))return
      s.people.push(id);s.pending=s.pending.filter(v=>v!==id)
      if(!s.lines.length)nextLine()
-     s.othersMuted=false
      updateList();syncOutput();refreshRoom();if(page==='room')toast(people[id]+' joined.')
    },1000)
    return
@@ -1264,8 +1375,9 @@ function simulate(action){
     renderPractice();return
  }
  if(action==='shareMenu'){
+   if(s.cast)return simulate('endCast')
    if(!s.cable){menu='shareMenu';s.source=false;renderPractice();return}
-   if(!s.joined){s.share=true;return check('share','Sharing in this room.')}
+   if(!s.joined){s.share=true;return check('shareMenu','Sharing in this room.')}
    s.source=false
  }
  if(action==='id'||action==='take'||action==='saveLocal'){
@@ -1311,15 +1423,26 @@ function simulate(action){
  case 'endCall':s.phone=false;s.started=0;s.mic=true;flash='Call ended.';break
  case 'sysUp':case 'sysDown':s.system=Math.max(0,Math.min(100,s.system+(action==='sysUp'?10:-10)));menu='more';break
  case 'incoming':s.incoming=!s.incoming;flash='Incoming video '+(s.incoming?'on':'off');break
- case 'pin':{const i=closingMenu==='self'?-1:s.selected;s.pin=s.pin===i?null:i;flash=s.pin===null?'Unpinned.':'Pinned for this room.';break}
- case 'expel':s.people=s.people.filter(i=>i!==s.selected);if(s.pin===s.selected)s.pin=null;if(s.speaker===s.selected){s.speaker=null;sound.stop()};flash='Participant removed.';break
- case 'cable':s.cable=!s.cable;s.source=false;if(closingMenu==='shareMenu'&&s.cable&&s.joined)menu='shareMenu';if(!s.cable){s.share=false;if(s.layout==='Focus')s.layout='Gallery';if(expected==='stop'){idx++;return check('unplug')}};return check(s.cable?'cable':'unplug',s.cable?'Practice laptop connected.':'Laptop disconnected.')
+ case 'pin':{const i=closingMenu==='self'?-1:s.selected;s.pin=s.pin===i?null:i;if(s.pin===-1)s.hide=false;flash=s.pin===null?'Unpinned.':'Pinned for this room.';break}
+ case 'expel':s.muted.delete(s.selected);s.people=s.people.filter(i=>i!==s.selected);if(s.pin===s.selected)s.pin=null;if(s.speaker===s.selected){s.speaker=null;sound.stop()};flash='Participant removed.';break
+ case 'cable':if(s.cast)return simulate('endCast');s.cable=!s.cable;s.source=false;if(closingMenu==='shareMenu'&&s.cable&&s.joined)menu='shareMenu';if(!s.cable){s.share=false;if(s.layout==='Focus')s.layout='Gallery';if(expected==='stop'){idx++;return check('unplug')}};return check(s.cable?'cable':'unplug',s.cable?'Practice laptop connected.':'Laptop disconnected.')
  case 'share':if(s.cable){s.share=true;check('share','Sharing the sample slide.')}return
- case 'stop':s.share=false;if(s.layout==='Focus')s.layout='Gallery';return check('stop','Screen sharing stopped.')
- case 'priority':case 'hide':s[action]=!s[action];menu='layout';break
+ case 'stop':if(s.cast)return simulate('endCast');s.share=false;if(s.layout==='Focus')s.layout='Gallery';return check('stop','Screen sharing stopped.')
+ case 'priority':case 'hide':
+   s[action]=!s[action]
+   if(action==='hide'&&s.hide&&s.pin===-1)s.pin=null
+   menu='layout'
+   if(action==='hide')toast(s.hide?'Room preview hidden. Your camera setting is unchanged.':'Room preview restored.')
+   return check(action==='hide'&&!s.hide?'show':action)
  case 'focus':s.layout='Focus';break
  case 'front':case 'gallery':s.layout=action==='front'?'Front row':'Gallery';return check(action,s.layout+' on the front display.')
- case 'muteAll':s.othersMuted=true;if(s.speaker>=0){s.speaker=null;sound.stop()};flash='Other participants muted.';break
+ case 'muteAll':
+   s.muted=new Set(s.people)
+   if(s.muted.has(s.speaker))s.speaker=null
+   if(s.muted.has(sound.active))sound.stop()
+   toast('Muted '+s.muted.size+' remote participant'+(s.muted.size===1?'':'s')+'. Room mic '+(s.mic?'still on.':'off.'))
+   return check('muteAll')
+
  case 'sound':if(s.vol){s.backup=s.vol;s.vol=0}else s.vol=s.backup||60;sound.volume(s.vol,true);flash='Room volume '+s.vol+'%';break
  case 'louder':case 'quieter':s.vol=Math.min(100,Math.max(0,s.vol+(action==='louder'?10:-10)));sound.volume(s.vol,true);flash='Room volume '+s.vol+'%';break
  case 'notes':s.notes=!s.notes;s.chat=false;if(s.notes&&expected==='notes')return check('notes');flash=s.notes?'Meeting notes on the wall display.':'Notes hidden.';break
@@ -1349,6 +1472,24 @@ function handle(d,b){
  if(d.sim)return simulate(d.sim)
  if(d.lesson!==undefined)return b.closest('#learn')?choose(+d.lesson):begin(d.lesson)
  switch(d.action){
+ case 'capture':savePNG(wall,'teams-rooms-display');break
+ case 'planner':
+   closePanel()
+   openPlanner({dialog,modal,brand,wall,paintDisplay,defaults,refresh:renderPractice,context:state,guest:state.guest||state.guestInvite})
+   break
+ case 'brief':showBrief({modal,dialog,lessons,lesson});break
+ case 'roomRecognition':
+   policies[d.feature]=!policies[d.feature]
+   renderPractice()
+   profileDialog()
+   break
+ case 'profileDone':
+   dialog.close()
+   if(lesson===6&&idx===0){
+     sampleProfiles()
+     check('profiles')
+   }
+   break
  case 'audio':sound.toggle();roomTools();toast(sound.enabled?'Training audio on':'Training audio off');break
  case 'close':dialog.close();break
  
@@ -1389,9 +1530,10 @@ function handle(d,b){
  case 'back':toBoard();break
  case 'restart':begin(lesson);break
  
+ case 'boardPage':boardPage=1-boardPage;clearFilter();showLessons();room.request();break
  case 'clearProgress':modal('Reset scenario progress?','<p>This clears your completed scenarios on this browser.</p><div class="actions">'+button('close','Cancel','','secondary')+button('confirmReset','Reset progress')+'</div>');break
  case 'confirmReset':dialog.close();done.clear();showLessons();room.request();break
- case 'enlarge':modal('Front display','<div class="big-monitor"><canvas id="wallDetail"></canvas></div>');copyDisplay();break
+ case 'enlarge':modal('Front display','<div class="big-monitor"><canvas id="wallDetail"></canvas></div><div class="actions">'+button('capture','Save display PNG','Camera')+'</div>');copyDisplay();break
  }
 }
 room.setLive(true)

@@ -7,17 +7,37 @@ In Quick guide, open Compare with Microsoft screenshots for 15 published example
 
 Joining and starting meetings
 
-• The calendar supports one-touch Join. The sample QR code is for illustration. A real user scans it with a personal device. Use the guide for details.
+• The calendar supports one-touch Join. The phone exercise frames the room image and simulates a scan. The example code is for illustration only.
 • Meet now begins immediately. Type a name, select a search result and choose Request to join. Arrival is simulated.
 • Join with an ID uses the console to enter a sample ID and passcode and select Join. Only the supplied sample works.
 • The ID form, scheduled details, language options, Help, system volume, dial pad, reactions, More menus and in-person setup and save prompts are reconstructions based on documented tasks. Their layouts have not been independently matched to specific device screenshots. The language switch changes selected console labels between English and Danish. Phone practice uses a sample audio-only call with mute and hang-up controls. No admin settings, live calls or feedback submissions are available.
 
 Meetings and sharing
 
-• The Windows console and display examples informed the calendar, roster, meeting toolbar, search, sharing, layout, one-to-one and group video views. Participant actions are limited to the supported examples. The group view shows a local preview on the right. One-to-one calls show it in the lower right.
+• The Windows console and display examples informed the calendar, roster, meeting toolbar, search, sharing, layout, one-to-one and group video views. Participant actions are limited to the supported examples. The practice gallery places the room preview in a corner. Hide me removes the preview, including a pinned self-view, without changing video transmission. Preview position is a simulator design choice. Mute all assumes presenter permissions and affects the current remote roster. People joining later retain independent audio state.
 • Connect HDMI in Training tools to represent plugging in a laptop. In meetings this room is configured for Share → Connected device → Share. Other rooms may share automatically. A sample slide replaces the desktop. Outside a meeting, Share displays it locally.
 • Gallery and Front row are available. Large gallery requires at least nine people with cameras on. Focus on content requires sharing. The simulated Teams device has one display and no touchscreen whiteboard or content camera.
 • The room can read meeting chat. Send messages or prompts from personal Teams. The console can send a sample reaction, show captions and toggle incoming video. The simulator does not provide live recording, real-time speech recognition or all organization-specific options.
+
+Personal devices, guest join and room design
+
+• The personal device prompts teach documented actions. The phone, laptop, installer, planning and provider views are simplified training illustrations. No actual code scanning, Bluetooth discovery, device pairing, screen broadcast, Zoom session, switch to laptop hardware or platform administration takes place.
+• Desktop practice uses Just cast. The mobile example uses iOS Screen Broadcast. In a call, the personal device joins with audio off and uses presenter permissions. An actual broadcast may expose notifications.
+• QR practice assumes a meeting within ten minutes and automatic invitation acceptance within two minutes. A different configuration or timeout may require Accept on the room device.
+• The guest meeting uses the one-touch Zoom calendar path. Direct Guest Join uses WebRTC with one front display and no outbound HDMI sharing. Third-party providers control their own interface. Cross-platform SIP and native desktop clients have different capabilities. Confirm supported connections with the hardware vendor before proposing BYOD.
+• The planner uses alternate seating renders, illustrative display layouts and local image compositing. A supported content camera can present marker writing as video. An enabled digital whiteboard can support collaboration. Validate licenses, compatibility, room dimensions, viewing distance and microphone coverage on site. Logo preview does not provision devices. For deployment, use the appropriate background template and check licensing for the target device.
+• PNG exports contain simulated content and any visible local branding. Screen captures and logos stay on this device unless you share them.
+
+Microsoft Support, Cast content to a Microsoft Teams Room
+https://support.microsoft.com/en-us/teams/meetings/cast-content-to-a-microsoft-teams-room
+Microsoft Support, Cast content from a mobile device to a Microsoft Teams Room
+https://support.microsoft.com/en-us/teams/calling/cast-content-from-a-mobile-device-to-a-microsoft-teams-room
+Microsoft Learn, Join meetings on Teams Rooms using a QR code
+https://learn.microsoft.com/en-us/microsoftteams/rooms/teams-rooms-qr-codes
+Microsoft Learn, Third-party meetings on Teams Rooms
+https://learn.microsoft.com/en-us/microsoftteams/rooms/third-party-join
+Microsoft Learn, Custom backgrounds
+https://learn.microsoft.com/en-us/microsoftteams/rooms/custom-backgrounds
 
 Microsoft Support, Microsoft Teams Rooms (Windows)
 https://support.microsoft.com/en-us/teams/calls-devices/microsoft-teams-rooms-windows
@@ -26,7 +46,7 @@ https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-release-note
 
 Facilitator
 
-• The Weekly Sync organizer has enabled Facilitator. Notes and Chat change the room’s display. The agenda and AI notes are scripted. Removing Facilitator stops new sample notes. A real organizer or participant needs the applicable licensing and policy.
+• The Weekly Sync organizer has prepared an agenda and enabled Facilitator. The personal phone actions are simplified practice prompts. The follow-up example is based on the simulated discussion. Notes and Chat change the room’s display. The agenda and AI notes are scripted. Removing Facilitator stops new sample notes. A real organizer or participant needs the applicable licensing and policy.
 • In-person note taking is a preview experience. The home entry point and front display use Microsoft’s examples. The simulated controller lets you add names before transcription and choose recipients when saving. The sample recap is in Training tools, outside the console. In a real room, comply with consent requirements and inform everyone before transcription. Add names at the beginning for eligible speaker attribution. Unsaved notes are deleted. Recipients use personal Teams and open the meeting chat, Recap and Notes. Notes may take several minutes to appear on a real device.
 
 Microsoft Learn, Facilitator in Teams Rooms

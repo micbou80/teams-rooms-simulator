@@ -1,0 +1,138 @@
+/* Training controls stay outside the Teams Rooms surfaces. */
+.boardSpot small{position:absolute;top:calc(100% + 8px);padding:9px 13px;width:230px;border-radius:12px;background:#ffffffef;color:#31314b;box-shadow:0 3px 14px #211d3324;font-size:13px;font-weight:510;line-height:1.45;white-space:normal;pointer-events:none}
+#room:not(.atDoor) .boardSpot small{display:none}
+#boardPage{color:var(--deep);background:#eeedff;font-weight:640;white-space:nowrap}
+#boardCount{font-size:12px;display:flex;align-items:center;font-weight:560;padding:0 9px;white-space:nowrap}
+#surface .micState{display:flex;margin-left:auto}
+#surface .micState[aria-label=Muted]{color:#ffbda7}
+#surface .brandMark{position:absolute;bottom:2.6cqh;left:2cqw;object-fit:contain;max-height:9cqh;max-width:16cqw;padding:1cqh .9cqw;background:#fffd;border-radius:1cqw}
+.profileFeed{width:min(230px,75%);margin:14px auto}
+#dialog .profiles p{font-size:13px;margin-top:8px}
+#dialog .profiles .profile{margin:12px 0}
+#dialog .profiles .profile p{color:#42438a;font-weight:570}
+#surface .guestCall{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3cqh;background:#18191c;color:white;font-size:clamp(12px,2.2cqw,20px)}
+.guestCall small{color:#c6c7cf}
+.guestCall strong{font-size:1.6em}
+.guestCall>div{display:flex;gap:4cqw;margin-top:8cqh}
+#surface .guestCall button{display:flex;flex-direction:column;font-size:1em;gap:1.4cqh;min-height:44px;background:#323335;border-radius:1.5cqw;padding:2cqh 3cqw}
+#surface .guestCall button:last-child{background:#bd3436;color:white}
+.guestCall svg{height:1.4em;width:1.4em}
+.personal{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;margin-top:23px}
+#dialog:has(.personal){width:min(706px,94vw)}
+.handset{background:#f8f8fc;box-shadow:0 12px 30px #27244322;border:7px solid #222329;border-radius:33px;padding:0 16px 27px;min-height:337px;overflow:hidden;font-size:14px;position:relative}
+.handset:after{content:'';position:absolute;left:32%;bottom:8px;height:4px;background:#19191c;width:36%;border-radius:8px}
+.handset.computer{border-radius:13px;min-height:185px}
+.handset.computer:after{display:none}
+.handset>div:first-child{display:flex;align-items:center;font-weight:650;gap:8px;padding:20px 17px 18px;margin:0 -16px 24px;color:#fff;background:#4f4f9d;letter-spacing:-.02em}
+.handset button,.decision button,.wiring button,.branding button,.fieldGuide{font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 13px;border-radius:9px;background:white;box-shadow:0 1px 5px #24234218;border:1px solid #e6e5f0;color:#3e3a9d;text-align:left;line-height:1.4}
+.handset button:hover,.decision button:hover,.wiring button:enabled:hover,.branding button:hover,.fieldGuide:hover{background:#eeedff}
+.viewfinder{position:relative;background:#14151b;border-radius:10px;overflow:hidden;margin:12px 0}
+.viewfinder canvas{display:block;width:100%}
+.viewfinder:before{content:'';position:absolute;left:21%;top:23%;width:48%;aspect-ratio:1;border:2px solid #ffdb66;border-radius:11px;box-shadow:0 0 0 200px #17182333}
+.agenda{background:white;border-radius:10px;padding:16px;margin-bottom:12px}
+.agenda div{display:flex;justify-content:space-between;margin-top:12px;gap:7px}
+.agenda time{color:var(--muted)}
+.handset p{font-size:13px;margin:10px 0}
+.personalText small,.wiring small,.brief label{color:var(--deep);font-size:13px;font-weight:630}
+.personalText p{font-size:16px;margin:10px 0 18px;color:#333547}
+.personalText button{font-size:13px;color:var(--deep);padding:10px 0}
+.wiring small{display:block;margin:20px 0}
+.wiring h3,.brief h3,.decision h3{display:flex;align-items:center;gap:9px;margin:18px 0 10px;font-size:17px}
+.wiring p,.brief p{margin:7px 0 16px}
+.wiring .ports{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#282938;padding:14px;border-radius:12px}
+.ports button{justify-content:flex-start;background:#414354;color:#fff;border:1px solid #68697a;font-size:13px;box-shadow:none;padding:10px;gap:7px}
+.ports button:enabled:hover{color:var(--deep)}
+.ports button:disabled{background:#26433d;opacity:1;color:#c2f6d5;border-color:#427f6a}
+.wiring [role=status]{margin-top:16px;color:#4c4881;font-weight:540}
+.decision button{margin:10px 0}
+.brief label{display:block;margin:20px 0}
+.brief select,.previewBar select{font:500 14px Inter,sans-serif;background:#f8f8fc;color:var(--ink);border:1px solid var(--border);border-radius:9px;padding:11px 9px;max-width:100%}
+.brief select{width:100%;margin-top:8px}
+.brief h3 svg,.fieldGuide svg{color:var(--deep)}
+#dialog:has(.planner){width:min(1190px,96vw);padding:22px 26px;max-height:95dvh}
+.planner{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:24px;margin-top:18px}
+.planner .scene{background:#e2ddd9;border-radius:13px;overflow:hidden}
+.scene canvas{width:100%;display:block}
+.previewBar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0;flex-wrap:wrap}
+.previewBar label{font-size:13px;font-weight:610;display:flex;align-items:center;gap:10px}
+.previewBar .primary{font-size:13px;padding:10px 14px;border-radius:10px}
+.planner ul{list-style:none;padding:0;display:grid;gap:6px;margin:12px 0 0}
+.planner li{position:relative;padding-left:17px;color:#494a5d;font-size:13px;line-height:1.48}
+.planner li:before{content:'';position:absolute;left:1px;top:.52em;border-radius:50%;width:6px;height:6px;background:#696aba}
+.planner fieldset{margin:0 0 19px;border:0;padding:0}
+.planner legend,.branding strong{font-size:14px;font-weight:640;padding:0;letter-spacing:-.014em}
+.segments{display:flex;background:#f3f3f8;border:1px solid #eeeef5;border-radius:12px;padding:4px;margin-top:8px}
+.segments button{flex:1;display:grid;gap:3px;border-radius:9px;font-size:13px;min-height:40px;padding:8px 0;color:#555768;line-height:1.3}
+.segments button small{font-size:11px;font-weight:460}
+.segments button[aria-pressed=true]{background:white;box-shadow:0 1px 6px #29294f25;color:var(--deep);font-weight:680}
+.cameraAdd{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:530;margin:-7px 0 12px}
+.cameraAdd input{width:17px;height:17px;accent-color:var(--deep)}
+.branding{padding-top:15px;border-top:1px solid var(--border)}
+.branding>div{display:flex;gap:9px;margin:10px 0}
+.branding button,.fieldGuide{font-size:13px;justify-content:center;white-space:nowrap}
+.branding button:last-child{width:auto}
+.branding small,.planNotice,.branding [role=status]{display:block;color:#65657a;font-size:12px;line-height:1.5}
+.branding [role=status]{color:#46429c;font-weight:580;margin:0 0 6px}
+.fieldGuide{margin-top:15px;color:var(--deep);background:#f2f1ff;box-shadow:none}
+.planNotice{margin:15px 0 0;padding-top:12px;border-top:1px solid #e9e9ee}
+@media(max-width:980px){
+ .planner{grid-template-columns:minmax(0,1fr) 265px;gap:18px}
+ body:has(.atBoard) .boardTools .boardFind span{display:none}
+ body:has(.atBoard) .roomHelp{display:none}
+}
+@media(max-width:780px){
+ #dialog:has(.planner){padding:17px 16px}
+ .planner{display:flex;flex-direction:column;gap:15px}
+ .planner .concept{display:contents}
+ .planner ul{order:2;margin:0}
+ .planner .scene{position:sticky;top:-18px;z-index:2;max-height:32dvh;display:flex;justify-content:center;background:#f6f5f8}
+ .scene canvas{object-fit:contain;width:100%;max-height:32dvh}
+ .previewBar{margin:0;gap:6px}
+ .previewBar label{font-size:0;gap:0}
+ .previewBar select,.previewBar .primary{font-size:12px;min-height:38px;padding:8px 9px;gap:5px}
+ .planner fieldset{margin-bottom:13px}
+ .planner .cameraAdd{margin-top:0}
+ #boardCount{font-size:11px;padding:0 6px}
+ body:has(.boardTools label:not([hidden])) #boardCount,body:has(.boardTools label:not([hidden])) #boardPage{display:none}
+}
+@media(max-width:620px){
+ .personal{display:flex;flex-direction:column-reverse;gap:12px;margin-top:16px}
+ .handset{width:min(302px,100%);min-height:235px}
+ .personalText{width:100%}
+ .personalText p{font-size:14px;margin:6px 0}
+ .personalText button{padding:4px 0}
+ .boardTools button#boardPage{font-size:12px;padding:0 7px;gap:2px}
+ body:has(.atBoard) header .roomMenu{font-size:0;gap:0}
+ body:has(.atBoard) header .roomMenu .boardLink{font-size:0;gap:0}
+ body:has(.atBoard) header .roomMenu>svg{display:block}
+ #dialog:has(.personal,.wiring){padding:18px}
+ .boardSpot small{width:194px;font-size:12px}
+}
+@media(max-width:375px){
+ #boardCount{font-size:10px;padding-inline:3px}
+ #boardPage svg{display:none}
+ .ports button{font-size:12px;padding:6px}
+ .roomHelp button.launch[data-action=tour]{display:none}
+}
+@media(max-height:520px){
+ .boardSpot small{display:none}
+ .planner .scene{position:static}
+ .personal{display:grid;grid-template-columns:1.25fr 1fr}
+ .handset{min-height:160px}
+ .personalText p{font-size:14px}
+}
+.remoteCapture{margin-left:auto;background:#efeffb;color:var(--deep);border-radius:8px;padding:8px}
+.remoteCapture:hover{background:#e2e1ff}
+#kit button{text-align:left}
+#dialog:has(.profiles){width:min(580px,95vw);padding:20px 24px}
+#dialog .profiles>strong{display:block;font-size:13px;margin:12px 0 0}
+#dialog:has(.profiles)>.actions{position:sticky;bottom:-20px;background:#fff;padding:12px 0;box-shadow:0 -6px 12px #fff;margin-top:8px}
+@media(max-width:440px){
+ #dialog:has(.profiles){padding:15px}
+ #dialog:has(.profiles)>.actions{bottom:-15px}
+ .profileFeed{width:min(190px,65%)}
+ .profiles .opt{padding:9px 5px}
+ .remoteTop #remoteHeading{font-size:13px}
+ .remoteBack{padding:8px;font-size:12px}
+ .remoteTop #remoteHeading svg{display:none}
+}

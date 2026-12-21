@@ -10,7 +10,7 @@ Start in the room
 • Tap Walk to whiteboard, select Whiteboard in the bottom toolbar or press 4. You can also use Walk and move up to the board on the right wall. Tap the writing surface for a closer look.
 • Tap “Join a scheduled meeting” on the handwritten list. You’ll move automatically to the controller, ready for the first step. With reduced motion enabled, the controller opens immediately.
 • Read the step beside the touch console. The yellow arrow and outline point to the next control. The instructions update as you open menus. Tap Join next to Weekly Sync, mute the room, unmute and leave. Watch the wall display change.
-• Use Search at the whiteboard to find a task like HDMI, invite or notes. Tap anywhere on a line to select it.
+• Choose More tasks to see the last six exercises. Search covers both pages. Try HDMI, cast, QR or guest. Tap anywhere on a line to select it.
 • You can revisit the whiteboard during a lesson. Tap the underlined task to resume at the same step. Choosing a different task replaces the current practice session.
 • At the end, choose Whiteboard to see your check mark and pick another task. The circular arrow above the whiteboard lets you clear your completed tasks.
 • To explore without a lesson, go directly to Touch console from the entrance. During a scenario, choose Practice freely to turn off guidance.
@@ -38,6 +38,22 @@ Practice details
 • In Weekly Sync, the organizer has enabled Facilitator. Open Notes for read-only notes or Chat for the agenda. During an in-person discussion, tell everyone about transcription. Add names at the beginning for attribution. Save notes before leaving and choose who can access them.
 • In Weekly Sync, use More to turn on live captions. Open the arrow beside Camera to compare People recognition and Group framing. In Training tools, choose People & recognition. Compare a sample line from Lars with and without his voice profile. Turn on his face profile to compare video labels. In a real deployment, each person opts in through Settings → Recognition in personal Teams.
 • In Quick guide, open Compare with Microsoft screenshots for published examples. reference-check.txt describes the scope and links to the sources.
+
+Practice with personal devices
+
+• Cast from a laptop and Cast from a phone use an available room. Select the device button in the instructions, follow the personal Teams steps, then stop from that device. For wireless sharing during a meeting, enter free practice, join Weekly Sync, then use Training tools → Share from laptop or Share from phone.
+• Scan the room QR code opens a simulated phone camera. Choose the code and open Teams to bring a meeting from your calendar into the room. You do not need a real phone.
+• Use Facilitator starts with an agenda prepared by the organizer. Join, read the notes and chat, then leave. Use Recap → Notes on the simulated phone. Longer discussions produce more sample tasks.
+• Join a guest meeting opens a Zoom invitation using Direct Guest Join. After leaving, compare HDMI presentation with USB access to room devices for a laptop-hosted meeting.
+• Connect the room cables uses an example room computer. Match each connection to its port, then test HDMI from the console.
+• Manage the gallery compares the room preview, Hide me, Mute all and chat. Hiding your preview leaves the camera sending. Mute all applies to other connected participants. Use Mic for the room.
+
+Customer demonstrations
+
+• Open Room planner from the entrance or Training tools. Compare seating, display count, whiteboard type and the effect of adding a content camera. With two displays, choose Presentation to separate people from slides. Layout changes affect the preview only.
+• Use Choose logo to add an image from this device to both home screens for your current session. Remove it before the next demo or reload the page.
+• Save room PNG exports the design. Select Current room for the current exercise. Training tools → Save display PNG captures just the screen. The camera button in Remote view saves the remote participant’s view. Check saved pictures for logos before sharing.
+• Select the information button beside a scenario or Features & requirements in Training tools. Choose any task to find its benefits and requirements.
 
 Privacy and scope
 

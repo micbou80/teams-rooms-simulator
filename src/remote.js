@@ -1,3 +1,4 @@
+import {savePNG} from './planner'
 import {assets,smallIcons as icons} from './pack'
 
 const icon=k=>icons[k]||''
@@ -13,7 +14,36 @@ export function updateRemoteSpeaker(dialog,s){
   if(s.activeSpeaker&&active>=0)tile.dataset.speaker=active
 }
 
-export function openRemote({dialog,state:s,faceName,recognition,advance,guidance}){
+// Export the visible framing and labels without the training prompts or menu.
+function captureTile(tile,photo){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ canvas.width=1920;canvas.height=1080
+ ctx.fillStyle='#202021';ctx.fillRect(0,0,1920,1080)
+ const bounds=tile.getBoundingClientRect(),scale=1920/bounds.width
+ ctx.scale(scale,scale)
+ for(const el of tile.querySelectorAll('.remoteFace,.wholeRoom,.panorama,.remoteSolo,.remoteName,.remoteOff')){
+    const {left,top,width,height}=el.getBoundingClientRect(),x=left-bounds.left,y=top-bounds.top
+    const style=getComputedStyle(el)
+    ctx.save()
+    ctx.beginPath();ctx.rect(x,y,width,height);ctx.clip()
+    if(el.matches('.remoteName,.remoteOff')){
+      ctx.fillStyle=style.backgroundColor;ctx.fillRect(x,y,width,height)
+      ctx.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily
+      ctx.fillStyle='#fff';ctx.textBaseline='middle'
+      const name=el.textContent
+      ctx.fillText(name,x+8,y+height/2,width-16)
+    }else{
+      const kx=width/photo.width,ky=height/photo.height
+      const k=style.backgroundSize==='cover'?Math.max(kx,ky):style.backgroundSize==='contain'?Math.min(kx,ky):kx*parseFloat(style.backgroundSize)/100
+      const w=photo.width*k,h=photo.height*k
+      ctx.drawImage(photo,x+(width-w)*parseFloat(style.backgroundPositionX)/100,y+(height-h)*parseFloat(style.backgroundPositionY)/100,w,h)
+      if(el.classList.contains('speaking')){ctx.strokeStyle='#a6a7ff';ctx.lineWidth=6;ctx.strokeRect(x,y,width,height)}
+    }
+    ctx.restore()
+ }
+ savePNG(canvas,'teams-rooms-remote')
+}
+export function openRemote({dialog,state:s,faceName,recognition,advance,guidance,photo}){
   const pref=s.viewer??={frame:true,panorama:true,labels:true}
   const camera=s.camera,canFrame=camera&&s.frame
   const labels=[faceName(0),faceName(1)]
@@ -79,6 +109,7 @@ export function openRemote({dialog,state:s,faceName,recognition,advance,guidance
     const option=(action,symbol,text)=>`<button data-far="${action}" class="remoteChoice${marked(action)}">${icon(symbol)}${text}</button>`
     root.innerHTML=`<div class="remoteTop">
        <div id="remoteHeading">${icon('Monitor')}Remote view <span>${s.title}</span></div>
+       <button class="remoteCapture" data-far="capture" title="Save remote PNG" aria-label="Save remote PNG">${icon('Camera')}</button>
        <button class="remoteBack${marked('back')}" data-far="back">${icon('ArrowLeft')}Back to ${document.querySelector('#room.atConsole')?'console':'room'}</button>
       </div>
       <div class="remoteTile revealName${framed?' framed':''}" data-speaker="0" aria-label="Conf Room Rainier video">
@@ -108,6 +139,7 @@ export function openRemote({dialog,state:s,faceName,recognition,advance,guidance
     e.stopPropagation()
     const action=e.target.closest('button')?.dataset.far
     if(!action){if(options()&&!options().hidden)menu(false);return}
+    if(action==='capture')return captureTile(get('.remoteTile'),photo)
     if(action==='back'){dialog.close();return}
     if(action==='options'){menu(options().hidden);return}
     if(action==='labels')pref.labels=!pref.labels
