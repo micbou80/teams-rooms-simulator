@@ -34,7 +34,7 @@ npm run build
 
 The build bundles the room, interface, fonts, and speech clips into `docs/index.html`. The app needs no backend. Open the file locally or use any static server.
 
-Every push to `main`, including a merged pull request, runs [Publish simulator](https://github.com/micbou80/teams-rooms-simulator/actions/workflows/publish.yml). The workflow installs locked dependencies, builds the simulator from source, publishes the standalone HTML to the root of `gh-pages` and requests a GitHub Pages build. The download above uses the same published file.
+Every push to `main`, including a merged pull request, runs [Publish simulator](https://github.com/micbou80/teams-rooms-simulator/actions/workflows/publish.yml). The workflow installs locked dependencies, builds the simulator from source, publishes the standalone HTML to the root of `gh-pages` and requests a Pages build if GitHub hasn’t started one. The workflow checks that the live HTML matches the new build byte for byte. The download above uses the same published file.
 
 To update the site, push your source changes to `main`. Leave Pages configured to deploy from the root of `gh-pages`. To retry a deployment, open **Actions → Publish simulator → Run workflow** and select `main`.
 

@@ -231,7 +231,7 @@ function nav(next){
  room.request()
 }
 function help(){
- modal('Using the simulator','<p>Select <b>Whiteboard</b> or walk up and tap the board. Pick a task from the list, then walk to the table or tap <b>Walk to console</b>. Follow the highlighted controls. To practice freely, choose <b>Touch console</b> at the bottom of the room. Use <b>Back to room</b> to step away while the meeting continues. Tap the wall display to enlarge it.</p><div class="keylist">'+
+ modal('Using the simulator','<p>Select <b>Whiteboard</b> or walk up and tap the board. Tap a handwritten task, then walk to the table or tap <b>Walk to console</b>. Follow the highlighted controls. On the board, an underline marks your current task and a check mark shows each task you finish. To practice freely, choose <b>Touch console</b> at the bottom of the room. Use <b>Back to room</b> to step away while the meeting continues. Tap the wall display to enlarge it.</p><div class="keylist">'+
  [['Walk','W A S D','or arrow keys'],['Look around','Drag','or Q / E to turn'],['Look up or down','R F',''],['Zoom','+ −','or pinch / scroll'],['Switch view','1 2 3','room, console, front'],['Whiteboard','4','pick a scenario'],['Return to start','Home',''],['Close a panel','Esc','']].map(([a,b,c])=>'<div><strong>'+a+'</strong><span><kbd>'+b+'</kbd> '+c+'</span></div>').join('')+
  '</div><p>Select Walk to show movement controls. The step instructions and yellow outlines are training aids. Quick guide includes Microsoft screenshots. Drag to look around and tap the floor to move. Movement pauses while you use the console.</p><p>Meetings, voices and video tiles are simulated. Your microphone and camera stay private. The speaker beside Training tools silences the training audio.</p>'+(room.photo?'<p class="notice">3D is unavailable in this browser. You can still use the photo views and practice all scenarios. For free movement, enable WebGL 2.</p>':'')+'<div class="actions">'+button('close','Got it')+'</div>')
 }
@@ -320,7 +320,7 @@ function showLessons(){
     const status=here?'Resume':selected?'Selected':passed?'Completed':''
     const words=l.title.split(' ').map(word=>'<span>'+word+'</span>').join(' ')
     const tick=passed?'<path class="tick" d="'+ticks[row%ticks.length]+'"/>':''
-    return '<li><button class="scenario'+(passed?' passed':'')+(here||selected?' here':'')+'" data-lesson="'+i+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
+    return '<li><button class="scenario'+(passed?' passed':'')+(here||selected?' here':'')+'" data-lesson="'+i+'" aria-description="'+l.intro+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
       '<svg class="box" viewBox="0 0 40 40" aria-hidden="true"><path d="'+boxes[row%boxes.length]+'"/>'+tick+'</svg>'+
       '<span class="writing">'+words+'<svg class="underline" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 Q196 -1 397 7"/></svg></span></button></li>'
   }

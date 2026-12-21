@@ -48,6 +48,32 @@ jobs:
           if ! git -C ../site diff --cached --quiet; then
             git -C ../site -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish ${GITHUB_SHA}"
             git -C ../site push origin HEAD:gh-pages
+            # Give Pages time to register a branch-triggered build.
+            sleep 8
           fi
-          # Pushes by GITHUB_TOKEN do not trigger the automatic Pages build.
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+          site_commit=$(git -C ../site rev-parse HEAD)
+          pages="repos/$GITHUB_REPOSITORY/pages"
+          url=$(gh api "$pages" --jq .html_url)
+          latest_build() {
+            gh api "$pages/builds/latest" --jq '.commit + " " + .status'
+          }
+
+          # Some pushes with GITHUB_TOKEN need an explicit build request.
+          latest=$(latest_build)
+          if [[ "$latest" != "$site_commit "* || "$latest" == "$site_commit errored" ]]; then
+            gh api --method POST "$pages/builds"
+          fi
+
+          # Wait for the deployed file, including propagation to the Pages CDN.
+          for attempt in {1..24}; do
+            if [[ "$(latest_build)" == "$site_commit built" ]] &&
+               curl -fsSL --compressed --max-time 20 "${url}?build=${GITHUB_SHA}&attempt=${attempt}" -o "$RUNNER_TEMP/live.html" &&
+               cmp -s docs/index.html "$RUNNER_TEMP/live.html"; then
+              echo "Verified $url against the build from $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::GitHub Pages did not serve the expected simulator at $url"
+          exit 1
