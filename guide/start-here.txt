@@ -8,10 +8,10 @@ Open the published site in a current browser, or download docs/index.html and op
 Start in the room
 
 • Tap Walk to whiteboard, select Whiteboard in the bottom toolbar or press 4. You can also use Walk and move up to the board on the right wall. Tap the writing surface for a closer look.
-• Select the yellow note titled Your first meeting. The room turns toward the table. Use the movement controls to walk over, tap Walk to console or press 2. Practice begins when you reach the console.
+• Tap “Join a scheduled meeting” on the handwritten list. The room turns toward the table. Use the movement controls to walk over, tap Walk to console or press 2. Practice begins when you reach the console.
 • Follow the yellow outline and the short hint above the console. Tap Join next to Weekly Sync, mute the room, unmute and leave. Watch the wall display change.
-• Use Search at the whiteboard to find a task like HDMI, invite or notes. On phones the notes are arranged in a single column. Yellow notes cover joining, green notes cover meeting controls and purple notes cover AI features.
-• You can revisit the whiteboard during a lesson. Choose the note marked Resume, then go to the console to continue. Choosing a different note replaces the current practice session.
+• Use Search at the whiteboard to find a task like HDMI, invite or notes. Tap anywhere on a line to select it.
+• You can revisit the whiteboard during a lesson. Tap the underlined task and go to the console to continue. Choosing a different task replaces the current practice session.
 • At the end, choose Whiteboard to see your check mark and pick another task. The circular arrow above the whiteboard lets you clear your completed tasks.
 • To explore without a lesson, go directly to Touch console from the entrance. During a scenario, choose Practice freely to turn off guidance.
 
@@ -38,4 +38,4 @@ The room, meetings, participants, still video tiles, voices, AI notes, profiles,
 
 Credits
 
-The simulator uses Microsoft’s example imagery and room templates, Blender geometry and renders, and CC0 materials and lighting from Poly Haven, including White Oak Veneer, Oak Veneer 01 and 03, Herringbone Parquet and Cloudy Vondelpark. Sample speech was synthesized with Kokoro-82M. The board uses Caveat and Kalam, distributed under the SIL Open Font License. Font and software licenses are embedded in the HTML.
+The simulator uses Microsoft’s example imagery and room templates, Blender geometry and renders, and CC0 materials and lighting from Poly Haven, including White Oak Veneer, Oak Veneer 01 and 03, Herringbone Parquet and Cloudy Vondelpark. Sample speech was synthesized with Kokoro-82M. The board uses Caveat, distributed under the SIL Open Font License. Font and software licenses are embedded in the HTML.

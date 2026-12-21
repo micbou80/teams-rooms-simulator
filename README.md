@@ -1,6 +1,6 @@
 # Teams Rooms Simulator
 
-[Open the simulator](https://micbou80.github.io/teams-rooms-simulator/) · [Download the standalone HTML](https://github.com/micbou80/teams-rooms-simulator/raw/refs/heads/main/docs/index.html)
+[Open the simulator](https://micbou80.github.io/teams-rooms-simulator/) · [Download the standalone HTML](https://github.com/micbou80/teams-rooms-simulator/raw/refs/heads/gh-pages/index.html)
 
 Practice running a hybrid meeting in a seven-seat, Blender-rendered meeting room. This independent training app simulates Microsoft Teams Rooms on Windows with one wall display and a tabletop controller.
 
@@ -8,7 +8,7 @@ Practice running a hybrid meeting in a seven-seat, Blender-rendered meeting room
 
 ## Start practicing
 
-Select **Walk to whiteboard** and choose a colored note. Start with **Your first meeting**. Turn toward the table and select **Walk to console**, then tap **Join** beside Weekly Sync. The wall display updates as you use the controller.
+Select **Walk to whiteboard** and tap **Join a scheduled meeting** on the handwritten list. Turn toward the table and select **Walk to console**, then tap **Join** beside Weekly Sync. The wall display updates as you use the controller. An underline marks the task in progress and a check mark shows each task you finish.
 
 The nine exercises cover scheduled and instant meetings, joining by ID, microphone and camera controls, HDMI sharing, meeting layouts, Facilitator, recognition, and in-person notes. See the [practice guide](guide/start-here.txt) for sample details.
 
@@ -32,18 +32,11 @@ npm ci
 npm run build
 ```
 
-The build bundles the room, interface, fonts, and speech clips into `docs/index.html`. The app needs no backend. Open the file locally or use any static server. GitHub Pages serves the root of the `gh-pages` branch. The branch contains the contents of `docs/` from `main`. To publish an update, rebuild and commit your changes on `main`, then run the following from the repository root with a clean working tree.
+The build bundles the room, interface, fonts, and speech clips into `docs/index.html`. The app needs no backend. Open the file locally or use any static server.
 
-```sh
-git push origin main
-git fetch origin gh-pages
-git worktree add --detach ../teams-rooms-site origin/gh-pages
-cp docs/index.html docs/.nojekyll ../teams-rooms-site/
-git -C ../teams-rooms-site add index.html .nojekyll
-git -C ../teams-rooms-site commit -m "Update the simulator"
-git -C ../teams-rooms-site push origin HEAD:gh-pages
-git worktree remove ../teams-rooms-site
-```
+Every push to `main`, including a merged pull request, runs [Publish simulator](https://github.com/micbou80/teams-rooms-simulator/actions/workflows/publish.yml). The workflow installs locked dependencies, builds the simulator from source, publishes the standalone HTML to the root of `gh-pages` and requests a GitHub Pages build. The download above uses the same published file.
+
+To update the site, push your source changes to `main`. Leave Pages configured to deploy from the root of `gh-pages`. To retry a deployment, open **Actions → Publish simulator → Run workflow** and select `main`.
 
 ## Scope and privacy
 

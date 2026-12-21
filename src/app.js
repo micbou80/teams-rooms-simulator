@@ -12,7 +12,7 @@ try{saved=JSON.parse(localStorage.getItem('oresund1'))||{}}catch{}
 let done=new Set(saved.done||[])
 function progress(){
  const p=$('.progress')
- if(p)p.innerHTML='<span>'+done.size+' of '+lessons.length+' complete</span><div>'+lessons.map((_,i)=>'<i class="'+(done.has(i)?'marked':'')+'"></i>').join('')+'</div>'
+ if(p)p.textContent=done.size+' of '+lessons.length+' complete'
  try{localStorage.setItem('oresund1',JSON.stringify({done:[...done]}))}catch{}
 }
 function toast(s){
@@ -125,13 +125,13 @@ const devices={
 }
 const sequence=['touch','display','video','mic']
 const lessons=[
- {title:'Your first meeting',icon:'CalendarCheck',intro:'Join a scheduled meeting, mute and unmute the room, then leave.',steps:[
+ {title:'Join a scheduled meeting',icon:'CalendarCheck',intro:'Join a scheduled meeting, mute and unmute the room, then leave.',steps:[
  ['join','Join Weekly Sync','Find Weekly Sync on the right side of the console. Select Join.'],
  ['mute','Mute the room','Tap Mic to mute the room.'],
  ['unmute','Unmute the room','Tap Mic again to unmute the room.'],
  ['leave','Leave the meeting','Select the red Leave button to disconnect the room.']],
  tip:'Invite the room when you schedule a meeting in Teams or Outlook. Once accepted, the booking appears on this calendar.'},
- {title:'Mic and camera',icon:'Mic',intro:'Check what others can hear and see, then restore both devices.',steps:[
+ {title:'Use the mic and camera',icon:'Mic',intro:'Check what others can hear and see, then restore both devices.',steps:[
  ['mute','Mute the room','A colleague needs a moment of privacy. Tap Mic to silence all room microphones.'],
  ['camOff','Turn off room video','Tap Camera to stop sending the room video. The microphone stays muted.'],
  ['camOn','Turn video back on','Tap Camera again. Open Training tools and select What others see to check the camera.'],
@@ -146,7 +146,7 @@ const lessons=[
  ['unplug','Disconnect the laptop','Use the cable control to unplug the laptop before you leave.'],
  ['leave','Leave the meeting','Disconnect this room from the meeting.']],
  tip:'Some rooms automatically share when a cable is connected. Others require you to select Share. This room uses manual sharing.'},
- {title:'Change the layout',icon:'LayoutGrid',intro:'Switch between Front row and Gallery on the wall display.',steps:[
+ {title:'Change the meeting layout',icon:'LayoutGrid',intro:'Switch between Front row and Gallery on the wall display.',steps:[
  ['front','Try Front row','Open View on the console and select Front row. Notice how participants move to the bottom of the display.'],
  ['gallery','Return to Gallery','Open View again and choose Gallery to give each person a tile.'],
  ['leave','Leave the meeting','Disconnect this room from the meeting.']],
@@ -159,12 +159,12 @@ const lessons=[
 ]
 /** Extra lessons use the very same mounted controller as free exploration. */
 lessons.push(
- {title:'Facilitator in a meeting',icon:'Sparkles',intro:'See the agenda, shared notes and follow-up tasks on the wall.',steps:[
+ {title:'Use Facilitator',icon:'Sparkles',intro:'See the agenda, shared notes and follow-up tasks on the wall.',steps:[
  ['notes','Open meeting notes','The organizer enabled Facilitator for Weekly Sync. Select the notebook on the console. Look at the right side of the display.'],
  ['chat','Check meeting chat','Select Chat. Facilitator shares an agenda here. The room can read the thread. Send prompts from personal Teams.'],
  ['leave','Leave the meeting','Select Leave. Open Recap in the training tools to review the sample notes.']],
  tip:'The room shows read-only meeting notes. A licensed organizer or participant can enable Facilitator. Edit notes in Teams on your own device.'},
- {title:'Voice and face recognition',icon:'ScanFace',intro:'Compare face labels and speaker names in a transcript.',steps:[
+ {title:'Try voice and face recognition',icon:'ScanFace',intro:'Compare face labels and speaker names in a transcript.',steps:[
  ['captions','Show speaker names','Select More, then turn on live captions.'],
  ['namesOff','Compare face labels','Open Camera settings and turn People recognition off.'],
  ['namesOn','Identify people','Turn People recognition back on. Priya enrolled in Teams. Lars has no profile.'],
@@ -186,7 +186,7 @@ lessons.push({title:'Start an instant meeting',icon:'UserPlus',intro:'Start a ca
  tip:'Meet now starts the meeting immediately. Invite participants by searching for them.'})
 progress()
 const guideItems=[
- ['ListChecks','Which features does this simulator cover?','Walk to the whiteboard to choose from nine scenarios. Select a note, then go to the table and use the touch console. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
+ ['ListChecks','Which features does this simulator cover?','Walk to the whiteboard to choose from nine scenarios. Select a task, then go to the table and use the touch console. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
  ['UserPlus','How do I manage people in a meeting?','Choose a name on the console. Pin for me changes only this room’s view. Unpin to restore the gallery. If your role allows, you can remove a participant. To invite someone, type their name, select it, then choose Request to join. Search for Mia in the practice room.','8'],
  ['LayoutGrid','Why is Large gallery unavailable?','Large gallery needs at least nine people with their cameras on. This single-display practice room has four remote video participants. During a presentation, use View → Focus on content to hide the gallery.','3'],
  ['Tablet','How do I use the touch console here?','Select the touch console on the table or press 2. Tap its actual screen to control the meeting. Click the wall display for a closer look. Choose Back to room to walk without ending your call. Press 2 again to return.','free'],
@@ -231,7 +231,7 @@ function nav(next){
  room.request()
 }
 function help(){
- modal('Using the simulator','<p>Select <b>Whiteboard</b> or walk up and tap the board. Pick a colored note, then walk to the table or tap <b>Walk to console</b>. Follow the highlighted controls. To practice freely, choose <b>Touch console</b> at the bottom of the room. Use <b>Back to room</b> to step away while the meeting continues. Tap the wall display to enlarge it.</p><div class="keylist">'+
+ modal('Using the simulator','<p>Select <b>Whiteboard</b> or walk up and tap the board. Pick a task from the list, then walk to the table or tap <b>Walk to console</b>. Follow the highlighted controls. To practice freely, choose <b>Touch console</b> at the bottom of the room. Use <b>Back to room</b> to step away while the meeting continues. Tap the wall display to enlarge it.</p><div class="keylist">'+
  [['Walk','W A S D','or arrow keys'],['Look around','Drag','or Q / E to turn'],['Look up or down','R F',''],['Zoom','+ −','or pinch / scroll'],['Switch view','1 2 3','room, console, front'],['Whiteboard','4','pick a scenario'],['Return to start','Home',''],['Close a panel','Esc','']].map(([a,b,c])=>'<div><strong>'+a+'</strong><span><kbd>'+b+'</kbd> '+c+'</span></div>').join('')+
  '</div><p>Select Walk to show movement controls. The step instructions and yellow outlines are training aids. Quick guide includes Microsoft screenshots. Drag to look around and tap the floor to move. Movement pauses while you use the console.</p><p>Meetings, voices and video tiles are simulated. Your microphone and camera stay private. The speaker beside Training tools silences the training audio.</p>'+(room.photo?'<p class="notice">3D is unavailable in this browser. You can still use the photo views and practice all scenarios. For free movement, enable WebGL 2.</p>':'')+'<div class="actions">'+button('close','Got it')+'</div>')
 }
@@ -300,23 +300,32 @@ function showGuide(){
    $('.none').hidden=!!show
  }
 }
-// The text and controls live on the writing surface. Selecting a note queues
-// the lesson until the learner reaches the console, including in walk mode.
+// Order the checklist by use case, keeping the IDs of saved lessons stable.
 const plan=[[0,4,8],[1,2,3],[5,6,7]]
 const topics=['Join & start','Meeting controls','AI & recognition']
-const keywords=['calendar scheduled booking weekly sync leave','audio video mute privacy microphone','hdmi presentation powerpoint cable laptop','gallery front row view','passcode code missing calendar','notes chat ai','attribution face speaker intelliframe voice','facilitator ai recap transcript','meet now invite people add']
-const turns=[-1.6,1.25,-1.45,.8,1.3,-1.15,1.6,.95,-.75]
+const keywords=['calendar scheduled booking weekly sync leave first','audio video mute privacy microphone','hdmi presentation powerpoint cable laptop','gallery front row view layout','passcode code missing calendar','notes chat ai','attribution face speaker intelliframe voice','facilitator ai recap transcript','meet now invite people add']
+// A few variations in the marker strokes keep the checkboxes hand-drawn.
+const boxes=[
+ 'M6 4 Q5 19 5 35 Q21 34 36 35 L35 5 Q20 3 4 5',
+ 'M4 6 L6 36 Q19 35 35 34 Q34 19 35 4 Q17 5 4 5',
+ 'M6 5 Q5 23 4 34 L34 36 Q36 17 35 5 Q24 4 5 4',
+ 'M5 4 Q4 18 5 35 Q23 35 35 34 L36 4 Q19 3 4 5'
+]
+const ticks=['M11 18 Q16 23 19 28 Q30 10 43 -3','M10 19 L19 29 Q27 13 41 -2','M12 17 Q18 24 20 29 Q30 11 44 -1']
 const boardTools=$('.boardTools'),find=$('.boardFind'),searchBox=$('.boardTools label'),query=$('input',searchBox)
 function showLessons(){
   const continuing=inLesson()&&!complete
-  const note=i=>{
+  const task=(i,row)=>{
     const l=lessons[i],here=continuing&&lesson===i,passed=done.has(i),selected=queued===i
-    return '<button class="scenario'+(passed?' passed':'')+(here||selected?' here':'')+'" data-lesson="'+i+'" style="--tilt:'+turns[i]+'deg" title="'+l.intro+'" aria-label="'+l.title+(here?' · Resume':passed?' · Completed':'')+'">'+
-      '<span class="sketch">'+I(l.icon)+'</span><span class="paperTitle">'+l.title+'</span>'+
-      (here||selected?'<small>'+(here?'Resume':'Selected')+'</small>':passed?'<em>'+I('Check')+'</em>':'')+'</button>'
+    const status=here?'Resume':selected?'Selected':passed?'Completed':''
+    const words=l.title.split(' ').map(word=>'<span>'+word+'</span>').join(' ')
+    const tick=passed?'<path class="tick" d="'+ticks[row%ticks.length]+'"/>':''
+    return '<li><button class="scenario'+(passed?' passed':'')+(here||selected?' here':'')+'" data-lesson="'+i+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
+      '<svg class="box" viewBox="0 0 40 40" aria-hidden="true"><path d="'+boxes[row%boxes.length]+'"/>'+tick+'</svg>'+
+      '<span class="writing">'+words+'<svg class="underline" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 Q196 -1 397 7"/></svg></span></button></li>'
   }
-  learn.innerHTML='<div class="wTitle"><h1>Choose a scenario<svg viewBox="0 0 310 16" aria-hidden="true"><path d="M4 13 Q140 -2 305 9 M30 14 Q120 5 241 10"/></svg></h1><div class="progress"></div></div>'+
-    '<div class="wNotes">'+plan.map((group,j)=>'<section><h2>'+topics[j]+'</h2>'+group.map(note).join('')+'</section>').join('')+'</div><p class="noPicks" hidden>Try “join”, “notes” or “HDMI”.</p>'
+  learn.innerHTML='<span class="progress"></span><ul class="checklist">'+plan.flat().map(task).join('')+
+    '</ul><p class="noPicks" hidden>Try “join”, “notes” or “HDMI”.</p>'
   progress()
   $('[data-action=clearProgress]').hidden=!done.size
   query.oninput()

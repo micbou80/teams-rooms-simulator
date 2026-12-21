@@ -1117,50 +1117,42 @@ body:has(.atConsole) #instruction:has(.miniCue) #coach .task p{display:block}
 .personalExample small{display:block;margin:6px 0;color:#606073}
 /* Whiteboard, in physical writing-plane coordinates. */
 @font-face{font-family:Marker;src:url('BOARDTITLE') format('woff2');font-weight:400 700;font-display:swap}
-@font-face{font-family:Pen;src:url('BOARDINK') format('woff2');font-weight:400;font-display:swap}
-#learn{position:absolute;inset:0 auto auto 0;transform-origin:0 0;isolation:isolate;width:1320px;height:730px;padding:22px 65px 52px;color:#213452;display:flex;flex-direction:column;border-radius:3px;touch-action:manipulation}
-#learn[inert]{pointer-events:none;filter:brightness(.93)}
-.wTitle{display:flex;align-items:center;justify-content:space-between;margin:0 6px}
-.wTitle h1{font:700 72px/1.26 Marker;position:relative;letter-spacing:-.03em;transform:rotate(-1deg)}
-.wTitle h1 svg{position:absolute;bottom:-4px;right:2px;width:50%;height:14px;fill:none;stroke:#6560bc;stroke-width:5;stroke-linecap:round}
-#learn .progress{display:flex;flex-direction:column;align-items:center;color:#354565;gap:6px;margin:12px 8px 0 0;font:600 36px/1.15 Marker;transform:rotate(1deg)}
-#learn .progress span{display:block;font:inherit}
-#learn .progress div{display:flex;gap:7px}
-#learn .progress i{width:17px;height:16px;border:3px solid #53618a;border-radius:48% 54% 60% 51%}
-#learn .progress i:nth-child(odd){transform:rotate(53deg)}
-#learn .progress i.marked{background:#5657b8;border-color:#5657b8}
-.wNotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;flex:1;margin-top:18px;min-height:0}
-.wNotes section{display:grid;grid-template-rows:59px repeat(3,minmax(0,1fr));gap:22px;--paper:#ffe891;--paperTop:#fff0aa;--edge:#e5ca61;--ink:#744216}
-.wNotes section:nth-child(2){--paper:#a6e2d4;--paperTop:#b8f0dd;--edge:#62b7a3;--ink:#155654}
-.wNotes section:nth-child(3){--paper:#d4cbfa;--paperTop:#ded6ff;--edge:#af9cca;--ink:#494580}
-.wNotes h2{color:var(--ink);font:700 46px/1.2 Marker;text-align:center;align-self:end;letter-spacing:-.025em}
-.wNotes .scenario{width:100%;height:100%;border-radius:1px 2px 6px 2px;box-shadow:0 3px 4px #30231821,0 6px 14px -4px #43372548,inset 0 1px 2px #ffffff5c;transform:rotate(var(--tilt));padding:14px 14px 9px 23px;position:relative;justify-content:flex-start;gap:21px;line-height:1;text-align:left;background:linear-gradient(178deg,#16120404,transparent 11%,#fff5 16%,transparent 32%,#fff0 78%,#fff3),linear-gradient(15deg,var(--paper),var(--paperTop));color:#1d2c49;transition:transform .18s,box-shadow .18s,opacity .16s}
-.wNotes .scenario:after{content:'';position:absolute;right:6px;bottom:2px;width:46%;height:12px;box-shadow:0 7px 7px -6px #392d2642;transform:rotate(1deg);z-index:-1}
-.wNotes .scenario .sketch{display:flex;color:var(--ink);transform:rotate(-4deg)}
-.sketch svg{width:52px;height:52px;stroke-width:1.75}
-.wNotes .scenario .paperTitle{font:400 35px/1.17 Pen;letter-spacing:-.035em;margin-top:5px;text-wrap:balance}
-.wNotes .scenario small{position:absolute;right:6px;top:-14px;font:700 29px/1 Marker;color:#fff;background:#4d4fae;transform:rotate(3deg);border-radius:3px;padding:3px 14px;box-shadow:0 2px 6px #2b254936}
-.wNotes .scenario em{display:flex;align-items:center;justify-content:center;position:absolute;top:-12px;right:-9px;color:white;background:#217360;border:3px solid #fff9;border-radius:54% 50% 46% 52%;width:44px;height:44px;transform:rotate(9deg);box-shadow:0 2px 7px #1414283d}
-.wNotes .scenario em svg{width:30px;height:30px;stroke-width:3}
-.wNotes .scenario.here{outline:4px solid #5456bc;outline-offset:3px}
-.wNotes .scenario:disabled{opacity:.17}
-.wNotes .scenario:is(:focus-visible,:enabled:hover){outline:4px solid #4949a3;outline-offset:3px;transform:rotate(0) scale(1.045) translateY(-4px);box-shadow:0 10px 24px #251d2b47;z-index:2}
-.wNotes .scenario:active{transform:rotate(0) scale(.99)}
-#learn .noPicks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:650 46px/1.2 Marker;color:#242f52}
-#learn.portrait{padding:20px 30px 35px}
-#learn.portrait .wTitle{height:12%;margin:0}
-#learn.portrait .wTitle h1{font-size:52px}
-#learn.portrait .progress{margin:0;font-size:30px}
-#learn.portrait .progress i{width:12px;height:12px;border-width:2px}
-#learn.portrait .wNotes{display:flex;flex-direction:column;gap:2%;margin-top:16px}
-#learn.portrait section{flex:1;grid-template-rows:repeat(3,minmax(0,1fr));gap:5%;min-height:0}
-#learn.portrait .scenario{padding:3px 16px 3px 24px;gap:25px;transform:rotate(calc(.27 * var(--tilt)))}
-#learn.portrait .scenario .paperTitle{font-size:37px;line-height:1;margin:7px 0 0}
-#learn.portrait .sketch svg{width:43px;height:43px}
-#learn.portrait .wNotes h2{display:none}
-#learn.portrait .wNotes small{top:-12px;font-size:22px}
-#learn.portrait .wNotes em{width:32px;height:32px;top:-6px}
-#learn.portrait .wNotes em svg{width:21px;height:21px}
+/* Keep the enamel, shadows and reflected light from the room underneath the ink. */
+#learn{position:absolute;inset:0 auto auto 0;transform-origin:0 0;width:1320px;height:730px;display:grid;place-items:center;touch-action:manipulation;mix-blend-mode:multiply;color:rgba(15,14,13,.85)}
+#learn[inert]{pointer-events:none}
+#learn .progress{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.checklist{display:grid;grid-template-rows:repeat(9,minmax(0,1fr));width:56%;height:85%;margin:0 0 2%;padding:0;list-style:none}
+.checklist .scenario{height:100%;width:100%;justify-content:flex-start;gap:.45em;color:inherit;font:540 59px/1 Marker,cursive;letter-spacing:0;white-space:nowrap;transform-origin:left center}
+.checklist .writing{position:relative;display:block}
+/* Small changes in slant and pressure break up repeated words like “meeting”. */
+.writing span{display:inline-block}
+.writing span:nth-child(3n){transform:translateY(.02em) rotate(-.6deg);opacity:.97}
+.checklist li:nth-child(even) .writing span:first-child{transform:skewX(-4deg) rotate(-1deg)}
+.checklist li:nth-child(3n+2) .writing span:nth-child(2n){transform:translateY(-.025em) scaleY(1.035) rotate(.65deg)}
+.checklist li:nth-child(3n) .writing span:last-of-type{transform:skewX(3deg) rotate(.8deg);opacity:.95}
+.checklist .scenario svg{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.checklist .box{height:.63em;width:.63em;transform:rotate(-3deg) translateY(.045em)}
+.checklist .tick{stroke-width:5.2}
+.checklist li:nth-child(2) .scenario{transform:translate(5px,-1px) rotate(.4deg);font-weight:525}
+.checklist li:nth-child(3) .scenario{transform:translate(1px,2px) rotate(-.6deg)}
+.checklist li:nth-child(4) .scenario{transform:translate(-3px,1px) rotate(-.25deg);font-weight:558}
+.checklist li:nth-child(5) .scenario{transform:translate(4px,-2px) rotate(.6deg)}
+.checklist li:nth-child(6) .scenario{transform:rotate(-.5deg);font-weight:515}
+.checklist li:nth-child(7) .scenario{transform:translate(6px,1px) rotate(.2deg)}
+.checklist li:nth-child(8) .scenario{transform:translate(2px,2px) rotate(-.65deg);font-weight:530}
+.checklist li:nth-child(9) .scenario{transform:translate(-2px,1px) rotate(.35deg)}
+.checklist li:nth-child(3n+1) .box{transform:rotate(2deg)}
+.checklist li:nth-child(3n) .box{transform:rotate(-1deg) translateY(.06em)}
+.checklist .underline{position:absolute;inset:auto 0 -.16em;width:100%;height:.18em;opacity:0}
+.checklist .here .underline{opacity:.9}
+.checklist .scenario:focus-visible .underline{opacity:1;stroke-width:6}
+.checklist .scenario:focus-visible{outline:none}
+@media(hover:hover){.checklist .scenario:enabled:hover .underline{opacity:.7}}
+.checklist .scenario:disabled{opacity:.13}
+#learn .noPicks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:560 44px/1 Marker}
+#learn:has(.noPicks:not([hidden])) .checklist{visibility:hidden}
+#learn.portrait .checklist{width:90%;height:86%}
+#learn.portrait .scenario{font-size:48px;gap:.38em}
 /* Navigation stays outside both the room console and the whiteboard. */
 body:has(#room.inspecting) header,body:has(#room.hasGuide) header,#room.hasGuide #roomExtras,#room.hasGuide #output{visibility:hidden}
 body:has(.atBoard) header .launch,body:has(.atBoard) .roomHelp [data-nav=guide]:before{display:none}
@@ -1245,18 +1237,13 @@ body:has(#room.routeActive) .launch,body:has(#room.routeActive) .roomHelp [data-
  #room .boardSpot:before,#room .boardSpot span{display:none}
 }
 @media(max-width:580px) and (max-height:520px){#room .dock button:not(.icon){padding:0 5px;font-size:10px}#room .dock svg{display:none}}
-@media(prefers-reduced-motion:reduce){.wNotes .scenario{transition:none}}
-
-
-/* Let the reflections, tray and pens of the room show through at the lower edge. */
-#learn:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(107deg,#ffffffe0,#fffcfa99 50%,#fdfaf7c8);mask-image:linear-gradient(black 92%,transparent 98%)}
 #room.routeActive.walking .pin:not(.touch),#room.routeActive.nearby #route button,#room.routeActive.nearby .pin.touch :is(.leader,.tag){display:none}
 #room.routeActive.nearby #route{padding:10px 18px}
 #room.travelling #route{pointer-events:none}
 #room.routeActive.walking .pin.touch .tag{background:var(--deep);color:white}
 #room.routeActive.walking .pin.touch .tag svg{color:white}
 #room.walking .pin.touch.compact .tag{display:none}
-#room.atBoard #learn :is(button,h1,h2,.progress){-webkit-tap-highlight-color:transparent}
+#room.atBoard #learn button{-webkit-tap-highlight-color:transparent}
 @media(max-height:520px){#room.routeActive.nearby #route button{display:inline-flex}#room.routeActive.nearby #route{padding:4px 4px 4px 10px}}
 @media(max-width:720px) and (max-height:520px){
  #room #route,#room .callstatus{top:calc(var(--g) + 46px)}

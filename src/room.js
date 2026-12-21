@@ -76,7 +76,7 @@ export function createRoom(root,onDevice,onView){
  // In the close-up the controller tilts toward the learner. Reserve real space
  // for the display, lesson and console so the controls never cover each other.
  // The writing plane matches the 2.20 x 1.216 m whiteboard in bake.py.
- // Attach the notes to its enamel surface even when the learner walks freely.
+ // Project the ink onto the enamel even when the learner walks freely.
  const board=root.querySelector('#learn'),spot=root.querySelector('.boardSpot')
  const paper=[.25,-1.95].flatMap(y=>[V(2.389,y,2.158),V(2.389,y,.942)])
  const presets={room:'entry',board:'board',aisle:'approach'}
