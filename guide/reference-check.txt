@@ -34,10 +34,14 @@ https://learn.microsoft.com/en-us/microsoftteams/rooms/facilitator-teams-rooms
 
 People recognition and camera
 
-• Camera settings open beside Camera. The practice room models IntelliFrame, group framing, active speaker and a people recognition option. Remote video examples are still images. Far-end camera control is unavailable in this configuration.
+• Camera settings open beside Camera. The practice room models IntelliFrame, group framing, active speaker and a people recognition option. Remote video examples are still images. The video bar handles microphone input. Remote view shows the room tile as a desktop attendee sees it. The attendee can switch their own IntelliFrame view and panorama. Physical pan, tilt and zoom controls are unavailable in this configuration.
 • The recognition scenario uses live captions and the camera settings on the console. Optional fictional profiles in Training tools demonstrate how attribution changes. Enrollment is voluntary and takes place in personal Teams under Settings → Recognition. Voice comes first, then face. Identification depends on policies, invitation, profiles and hardware. A transcript can identify a speaker independently of video framing. Anonymous labels stand in when there is no match.
+• People Labels is a simulator comparison switch outside the video tile. The room console controls People recognition. A match can show an invited participant’s name. Without a match, a participant number can appear. Hiding labels in the comparison leaves the room settings and the transcript unchanged.
+• Right-click the video for the desktop context menu. The … shortcut also makes these actions accessible on touchscreens. The reconstruction focuses on the room video and omits unrelated desktop controls.
 • The simulator neither captures biometrics nor uses a recognition model. Any change in a sample profile is immediate for demonstration. Real enrollment and changes may take time.
 
+Microsoft Learn, Cloud IntelliFrame
+https://learn.microsoft.com/en-us/microsoftteams/devices/cloud-intelliframe
 Microsoft Support, Enhance hybrid meetings with Microsoft IntelliFrame for Teams Rooms
 https://support.microsoft.com/en-us/teams/calls-devices/enhance-hybrid-meetings-with-microsoft-intelliframe-for-teams-rooms
 Microsoft Support, Create your Microsoft Teams recognition profile

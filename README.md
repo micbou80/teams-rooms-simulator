@@ -10,7 +10,15 @@ Practice running a hybrid meeting in a seven-seat, Blender-rendered meeting room
 
 Select **Walk to whiteboard** and tap **Join a scheduled meeting** on the handwritten list. Turn toward the table and select **Walk to console**, then tap **Join** beside Weekly Sync. The wall display updates as you use the controller. An underline marks the task in progress and a check mark shows each task you finish.
 
-The nine exercises cover scheduled and instant meetings, joining by ID, microphone and camera controls, HDMI sharing, meeting layouts, Facilitator, recognition, and in-person notes. See the [practice guide](guide/start-here.txt) for sample details.
+The ten exercises cover scheduled and instant meetings, joining by ID, microphone and camera controls, HDMI sharing, meeting layouts, Facilitator, recognition, the remote attendee’s view, and in-person notes. See the [practice guide](guide/start-here.txt) for sample details.
+
+## See the room remotely
+
+Choose **Try People Labels remotely** on the whiteboard. Join Weekly Sync at the console, then select **Remote view**. In free practice, choose **Training tools → Remote view** during a meeting.
+
+Compare the name of an enrolled participant with an anonymous participant number. The **People Labels** switch is a training aid. In Teams, names depend on recognition settings, profiles and the invitation. Right-click the video or select **…** to hide the panorama or turn off IntelliFrame for your own view. **Back to console** returns you to the same meeting.
+
+## Navigation
 
 | Key | Action |
 | --- | --- |

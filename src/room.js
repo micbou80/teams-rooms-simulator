@@ -12,7 +12,6 @@ const views={
  console:[.012,2.693,.913,0,-.26,1],
  table:[.26,1.895,1.405,-.237,-.553,1.21],
  front:[0,2.4,1.6,0,.005,1.03],
- mic:[-.211,1.29,1.39,.245,-.68,1.43],
  bar:[.06,3.8,1.55,-.03,-.254,1.3],
  side:[-1.72,2.155,1.64,1.04,-.34,1]
 }
@@ -20,7 +19,6 @@ const pins=[
  ['display','Front display','Monitor',.97,5.575,1.91,1,-1],
  ['video','Video bar','Video',.41,5.46,.98,1,1],
  ['touch','Touch console','Tablet',-.092,2.77,.814,-1,-1],
- ['mic','Table microphone','Mic',0,2.05,.782,-1,1]
 ]
 const blocks=[[-1.28,1.28,1.36,4.35],[-.44,.44,.588,1.36],[1.53,2.5,4.15,5.6]]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -350,7 +348,7 @@ export function createRoom(root,onDevice,onView){
    lean.hidden=view!=='console'||!!motion
    if(!lean.hidden)still=false
    if(glFailed||home){
-     let a=(home&&presets[view])||((view==='front'||view==='bar')?'front':view==='mic'?'hero':'table')
+     let a=(home&&presets[view])||((view==='front'||view==='bar')?'front':'table')
      if(!home)hero.style.cssText='' 
      if(hero.dataset.img!==a){hero.src=assets[a];hero.dataset.img=a}
      hero.style.transform='scale('+Math.max(1,cam[5])+')'
@@ -422,16 +420,15 @@ export function createRoom(root,onDevice,onView){
      if(glFailed&&!presets[view]){
        const showPin=focus||(view==='front'?'display':view==='bar'?'video':'touch')
        if(id!==showPin){el.hidden=true;continue}
-       x=.5*W;y=(id==='video'?.84:id==='mic'?.61:.46)*H;q=.5
+       x=.5*W;y=(id==='video'?.84:.46)*H;q=.5
      }
      if(view==='board'||motion||view==="console"||id==="touch"&&!surface.hidden&&!surface.inert||focus&&id!==focus||q<0||q>1||x<11||x>W-11||y<17||y>H-25||((id==='display'||id==='video')&&cam[1]>5.18)){
        el.hidden=true;continue
      }
      let small=W<670
-     let width=item.width||(item.width=({display:141,video:120,touch:149,mic:178})[id])
+     let width=item.width||(item.width=({display:141,video:120,touch:149})[id])
      let tx=dx*(small?28:clamp(W*.053,48,98)),ty=dy*(small?35:clamp(H*.07,36,68))
      if(id==='video')tx+=small?0:38
-     if(id==='mic')tx-=small?0:26
      if(id==='touch'){tx-=small?0:36;if(view==='room'||view==='aisle'){tx=Math.abs(tx);ty=clamp(H*.08,43,78)}}
      if(view!=='room'&&!motion){
         if(x<width+80)tx=Math.abs(tx)
@@ -440,14 +437,13 @@ export function createRoom(root,onDevice,onView){
         if(y>H-120)ty=-Math.abs(ty)
      }
      if(small&&(view==='room'||view==='aisle')){
-       width=({display:111,video:93,touch:120,mic:143})[id]
+       width=({display:111,video:93,touch:120})[id]
        tx=dx*25
        if(x+tx+width>W-7&&dx>0)tx=-25
        if(x+tx-width<7&&dx<0)tx=25
        if(id==='display')ty=-Math.min(79,H*.10)
        if(id==='video')ty=35
        if(id==='touch')ty=-40
-       if(id==='mic')ty=51
      }
      const x1=tx<0?x+tx-width:x+tx, yy=y+ty
      const clash=occupied.some(([otherX,otherY,w])=>x1<otherX+w&&x1+width>otherX&&Math.abs(yy-otherY)<42)

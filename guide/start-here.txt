@@ -15,12 +15,19 @@ Start in the room
 • At the end, choose Whiteboard to see your check mark and pick another task. The circular arrow above the whiteboard lets you clear your completed tasks.
 • To explore without a lesson, go directly to Touch console from the entrance. During a scenario, choose Practice freely to turn off guidance.
 
+See the room as a remote attendee
+
+• Pick “Try People Labels remotely” and go to the console. Join Weekly Sync, then select Remote view above the console. During free practice, use Training tools → Remote view in a meeting.
+• Compare Priya’s name with “Participant 2”. The People Labels switch is a training aid. In Teams, recognition depends on enrollment, permissions and the invitation.
+• Right-click the room video or select … to hide the panorama. Turn off IntelliFrame for a wide view, then switch it back on. These view choices apply only to the remote attendee.
+• Choose Back to console to continue the same meeting. To try a second name, open Training tools → People & recognition. Enable Lars’s sample voice profile, then his face profile. Open Remote view again with IntelliFrame and People Labels on.
+
 Moving around
 
 • Try Room tour to find the equipment. To move, select Walk. Use the arrows or WASD, drag to look around or tap the floor. Select Room view to reset.
 • Tap the touch console or press 2. Use Back to room to step away while a meeting continues. Tap the wall display to enlarge it.
 • Press 1 for the room, 2 for the console, 3 for the wall display, 4 for the whiteboard or Escape to close an open panel.
-• The speaker button by Training tools controls training audio. The volume buttons on the console adjust the simulated room speakers. Mic controls what remote participants hear from the room.
+• The speaker button by Training tools controls training audio. The volume buttons on the console adjust the simulated room speakers. Mic mutes and unmutes the microphones built into the video bar under the display.
 • Full walking requires WebGL 2. Without it, you can still use the photo views, touch controller and scenarios.
 
 Practice details
@@ -38,4 +45,4 @@ The room, meetings, participants, still video tiles, voices, AI notes, profiles,
 
 Credits
 
-The simulator uses Microsoft’s example imagery and room templates, Blender geometry and renders, and CC0 materials and lighting from Poly Haven, including White Oak Veneer, Oak Veneer 01 and 03, Herringbone Parquet and Cloudy Vondelpark. Sample speech was synthesized with Kokoro-82M. The board uses Caveat, distributed under the SIL Open Font License. Font and software licenses are embedded in the HTML.
+The simulator uses Microsoft’s example imagery and room templates, Blender geometry and renders, and CC0 materials and lighting from Poly Haven, including White Oak Veneer, Oak Veneer 01 and 03, Herringbone Parquet and Cloudy Vondelpark. Sample speech was synthesized with Kokoro-82M. The task list uses custom pen paths. The board’s fallback typeface is Caveat, distributed under the SIL Open Font License. Font and software licenses are embedded in the HTML.

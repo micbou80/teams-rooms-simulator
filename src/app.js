@@ -1,3 +1,5 @@
+import {handwritten} from './marker'
+import {openRemote,updateRemoteSpeaker} from './remote'
 import {sound} from './audio'
 import {smallIcons as icons, assets} from './pack'
 import {createRoom} from './room'
@@ -120,10 +122,9 @@ document.addEventListener('click',e=>{
 const devices={
  touch:{title:'Touch console',icon:'Tablet',view:'table',summary:'The touch console is where you run the meeting. Find the room’s calendar on the right and controls for new meetings on the left.',hint:'If your meeting is on the calendar, tap Join. If it’s missing, check the room name or use Join with an ID.',action:'Try the console',lesson:0},
  display:{title:'Front display',icon:'Monitor',view:'front',summary:'The wall display shows the room schedule before a meeting. During a call it shows people and shared content. Use the table console to control it.',hint:'Scan the QR code in a real room with your phone to connect using Teams. This sample code is for illustration only.',action:'Try a layout',lesson:3},
- video:{title:'Video bar',icon:'Video',view:'bar',summary:'The bar below the display houses the room camera and speakers. Leave a clear line of sight from the camera to every seat.',hint:'Check the camera view before the meeting. Turn the camera off for the whole room using Camera. This does not mute the microphone.',action:'Practice camera controls',lesson:1},
- mic:{title:'Table microphone',icon:'Mic',view:'mic',summary:'The tabletop microphones pick up everyone around the table. Use Mic on the console to mute or unmute the room for remote participants.',hint:'Keep papers and laptops clear of the microphones. If you also join from a laptop, select Don’t use audio on it to prevent echo.',action:'Practice muting',lesson:1}
+ video:{title:'Video bar',icon:'Video',view:'bar',summary:'The bar below the display has a camera, speakers and built-in microphones. Leave a clear line of sight from the camera to every seat.',hint:'Check the camera view before the meeting. Turn the camera off for the whole room using Camera. This does not mute the microphone.',action:'Practice camera controls',lesson:1},
 }
-const sequence=['touch','display','video','mic']
+const sequence=['touch','display','video']
 const lessons=[
  {title:'Join a scheduled meeting',icon:'CalendarCheck',intro:'Join a scheduled meeting, mute and unmute the room, then leave.',steps:[
  ['join','Join Weekly Sync','Find Weekly Sync on the right side of the console. Select Join.'],
@@ -184,9 +185,21 @@ lessons.push({title:'Start an instant meeting',icon:'UserPlus',intro:'Start a ca
  ['request','Invite Mia','Select Request to join.'],
  ['leave','Leave the meeting','Once Mia arrives, leave the meeting.']],
  tip:'Meet now starts the meeting immediately. Invite participants by searching for them.'})
+const remoteLesson=lessons.length
+lessons.push({title:'Try People Labels remotely',icon:'Monitor',intro:'See the room as a remote attendee and compare people labels, the panorama and the full room.',steps:[
+ ['join','Join Weekly Sync','Start at the room console.'],
+ ['remote','Look into the room','Open Remote view to see the meeting from a personal Teams client.'],
+ ['labelsOff','Hide the labels','Use the training switch to hide People Labels.'],
+ ['labelsOn','Compare names','Turn People Labels back on. Priya enrolled in Teams. The other attendee has no face profile.'],
+ ['panoOff','Hide the panorama','Right-click the room video or select … and choose Hide panorama.'],
+ ['wideView','See the whole room','Use the tile menu to turn off IntelliFrame for your view only.'],
+ ['framedView','See individual faces','Turn IntelliFrame back on from the room tile menu.'],
+ ['leave','Leave the meeting','Go back to the console and leave Weekly Sync.']],
+ tip:'The room sends video. Your desktop view can show individual participants or the whole table.'})
 progress()
 const guideItems=[
- ['ListChecks','Which features does this simulator cover?','Walk to the whiteboard to choose from nine scenarios. Select a task, then go to the table and use the touch console. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
+ ['ListChecks','Which features does this simulator cover?','Walk to the whiteboard to choose from ten scenarios. Select a task, then go to the table and use the touch console. Enter an ID, start an instant meeting, share content and save notes on the console. People, voices, recaps and meeting content are examples. Recognition and Facilitator are simulated. No live meetings, sign-in, device settings, feedback submission or phone connections are available.'],
+ ['Monitor','What can I see as a remote attendee?','During a meeting, open Training tools → Remote view. Right-click the room video to hide its panorama or turn off IntelliFrame just for yourself. The simulator also offers a People Labels comparison. In Teams, names depend on the room settings, invitation and enrollment. A participant without a matching profile can appear as a number.',String(remoteLesson)],
  ['UserPlus','How do I manage people in a meeting?','Choose a name on the console. Pin for me changes only this room’s view. Unpin to restore the gallery. If your role allows, you can remove a participant. To invite someone, type their name, select it, then choose Request to join. Search for Mia in the practice room.','8'],
  ['LayoutGrid','Why is Large gallery unavailable?','Large gallery needs at least nine people with their cameras on. This single-display practice room has four remote video participants. During a presentation, use View → Focus on content to hide the gallery.','3'],
  ['Tablet','How do I use the touch console here?','Select the touch console on the table or press 2. Tap its actual screen to control the meeting. Click the wall display for a closer look. Choose Back to room to walk without ending your call. Press 2 again to return.','free'],
@@ -198,7 +211,7 @@ const guideItems=[
  ['Hash','My meeting is missing','Check the room name, date and time. If the room wasn’t invited, add it to the invitation and send an update. For a Teams meeting, you can also select Join with an ID on the console and enter the meeting ID and passcode from the invite.','4'],
  ['QrCode','What does the QR code do?','In an equipped room, scan the code using your mobile camera and open Teams. Pick the meeting you want to join with the room or cast from your phone. The options depend on your organization. The sample QR code here is only for display.'],
  ['AudioLines','How do I prevent echo?','Use the room as the only audio source. When joining on another device in the same room, select Don’t use audio or turn off its mic and speakers. Muting only the laptop mic can still cause echo.','1'],
- ['Mic','People can’t hear us','Check the room’s Mic button. A slash means the room is muted. Unmute it, move objects away from the table microphones and ask a remote participant to confirm. If you can’t hear them, turn up room speaker volume.','1'],
+ ['Mic','People can’t hear us','Check the room’s Mic button. A slash means the room is muted. Unmute it, check that the video bar is clear and ask a remote participant to confirm. If you can’t hear them, turn up room speaker volume.','1'],
  ['Video','How do I check the camera?','Turn on Camera and check the self-view on the wall display. Make sure a laptop lid, bag or other object isn’t blocking the bar. On supported equipment, choose a framing mode from camera settings.','1'],
  ['Laptop','How do I present from a laptop?','Connect the room’s HDMI cable. If sharing doesn’t start automatically, select Share and choose Connected device, then Share. Check the wall display. Stop sharing and disconnect the cable when finished.','2'],
  ['Cast','Can I share without a cable?','On a supported Teams desktop client, open Settings and more, then Cast. Select the nearby room, select content and start casting. Check that Bluetooth is enabled if the room doesn’t appear. Availability varies by device and policy.'],
@@ -248,15 +261,14 @@ function inspect(id,index=-1){
  if(!devices[id])return
  if(index<0&&id==='touch')return approach()
  if(index<0&&id==='display'&&(active()||room.view==='console'||room.view==='front'))return handle({action:'enlarge'})
- if(index<0&&(state.joined||state.local)&&id==='mic'){simulate('mic');toast(flash);return}
  let d=devices[id]
  dev=id;tour=index;device.hidden=false
  root.classList.add('inspecting','exploring')
  const guided=index>=0
- device.innerHTML='<div class="heading"><span class="overline">'+I(guided?'Route':d.icon)+(guided?'Guided tour · '+(index+1)+' of 4':'Room device')+'</span>'+closeBtn('closeDevice')+'</div>'+
+ device.innerHTML='<div class="heading"><span class="overline">'+I(guided?'Route':d.icon)+(guided?'Guided tour · '+(index+1)+' of '+sequence.length:'Room device')+'</span>'+closeBtn('closeDevice')+'</div>'+
  (guided?'<div class="stepbar">'+sequence.map((s,i)=>'<span class="'+(i<=index?'filled':'')+'"></span>').join('')+'</div>':'')+
  '<h2>'+d.title+'</h2><p>'+d.summary+'</p><div class="tip">'+I('Lightbulb')+'<span>'+d.hint+'</span></div><div class="actions">'+
- (guided?(index?button('prevDevice','Back','ChevronLeft','secondary'):'')+button('nextDevice',index===3?'Start scenario':'Next device',index===3?'GraduationCap':'ArrowRight','primary reverse'):button('focusDevice',id==='video'?'Camera view':'Zoom in',id==='video'?'Video':'ZoomIn','secondary')+button(id==='touch'?'free':'deviceLesson',d.action,'Play'))+'</div>'
+ (guided?(index?button('prevDevice','Back','ChevronLeft','secondary'):'')+button('nextDevice',index===sequence.length-1?'Start scenario':'Next device',index===sequence.length-1?'GraduationCap':'ArrowRight','primary reverse'):button('focusDevice',id==='video'?'Camera view':'Zoom in',id==='video'?'Video':'ZoomIn','secondary')+button(id==='touch'?'free':'deviceLesson',d.action,'Play'))+'</div>'
  room.go(d.view,id);device.scrollTop=0
 }
 function closeDevice(reset=true){
@@ -301,29 +313,19 @@ function showGuide(){
  }
 }
 // Order the checklist by use case, keeping the IDs of saved lessons stable.
-const plan=[[0,4,8],[1,2,3],[5,6,7]]
+const plan=[[0,4,8],[1,2,3],[5,6,remoteLesson,7]]
 const topics=['Join & start','Meeting controls','AI & recognition']
-const keywords=['calendar scheduled booking weekly sync leave first','audio video mute privacy microphone','hdmi presentation powerpoint cable laptop','gallery front row view layout','passcode code missing calendar','notes chat ai','attribution face speaker intelliframe voice','facilitator ai recap transcript','meet now invite people add']
-// A few variations in the marker strokes keep the checkboxes hand-drawn.
-const boxes=[
- 'M6 4 Q5 19 5 35 Q21 34 36 35 L35 5 Q20 3 4 5',
- 'M4 6 L6 36 Q19 35 35 34 Q34 19 35 4 Q17 5 4 5',
- 'M6 5 Q5 23 4 34 L34 36 Q36 17 35 5 Q24 4 5 4',
- 'M5 4 Q4 18 5 35 Q23 35 35 34 L36 4 Q19 3 4 5'
-]
-const ticks=['M11 18 Q16 23 19 28 Q30 10 43 -3','M10 19 L19 29 Q27 13 41 -2','M12 17 Q18 24 20 29 Q30 11 44 -1']
+const keywords=['calendar scheduled booking weekly sync leave first','audio video mute privacy microphone','hdmi presentation powerpoint cable laptop','gallery front row view layout','passcode code missing calendar','notes chat ai','attribution face speaker intelliframe voice','facilitator ai recap transcript','meet now invite people add','remote far-end far end desktop video labels intelliframe framing panorama room camera names participant recognition']
 const boardTools=$('.boardTools'),find=$('.boardFind'),searchBox=$('.boardTools label'),query=$('input',searchBox)
 function showLessons(){
   const continuing=inLesson()&&!complete
   const task=(i,row)=>{
     const l=lessons[i],here=continuing&&lesson===i,passed=done.has(i),selected=queued===i
     const status=here?'Resume':selected?'Selected':passed?'Completed':''
-    const words=l.title.split(' ').map(word=>'<span>'+word+'</span>').join(' ')
-    const tick=passed?'<path class="tick" d="'+ticks[row%ticks.length]+'"/>':''
     return '<li><button class="scenario'+(passed?' passed':'')+(here||selected?' here':'')+'" data-lesson="'+i+'" aria-description="'+l.intro+'" aria-label="'+l.title+(status?' · '+status:'')+'">'+
-      '<svg class="box" viewBox="0 0 40 40" aria-hidden="true"><path d="'+boxes[row%boxes.length]+'"/>'+tick+'</svg>'+
-      '<span class="writing">'+words+'<svg class="underline" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 Q196 -1 397 7"/></svg></span></button></li>'
+      handwritten(l.title,row,passed)+'</button></li>'
   }
+  learn.style.setProperty('--rows',lessons.length)
   learn.innerHTML='<span class="progress"></span><ul class="checklist">'+plan.flat().map(task).join('')+
     '</ul><p class="noPicks" hidden>Try “join”, “notes” or “HDMI”.</p>'
   progress()
@@ -947,7 +949,18 @@ function refreshRoom(){
  status.innerHTML='<span></span>'+(guiding?'Step '+(idx+1)+' of '+lessons[lesson].steps.length:state.share?'Sharing screen':state.phone?'Call in progress':state.local?'Taking notes':state.mic?'Meeting in progress':'Room muted')+' '+button('resume',guiding?'Resume scenario':'Use console','Tablet','primary')
 }
 
+const remoteSteps=['remote','labelsOff','labelsOn','panoOff','wideView','framedView']
 function guideTarget(a){
+ // Help the learner restore room settings if they explored during this task.
+ if(remoteSteps.includes(a)){
+    if(menu&&menu!=='cameraSettings')return 'dismiss'
+    if(!state.camera)return menu?'dismiss':'cam'
+    if(!state.frame||!policies.face){
+      if(!menu)return 'cameraSettings'
+      return !state.enhanced?'enhance':!state.frame?'frame':'recognize'
+    }
+    return menu?'dismiss':'remote'
+ }
  if(menu){
     const paths={layout:['gallery','front'],id:['idJoin'],shareMenu:['share','source','cable'],take:['startLocal'],saveLocal:['sendLocal'],cameraSettings:['frameOff','namesOff','namesOn'],more:['captions'],request:['request']}
     if(!paths[menu]?.includes(a))return 'dismiss'
@@ -994,6 +1007,8 @@ function hintText(target){
  if(target==='source')return 'Select Connected device.'
  if(target==='find')return cues.select
  if(target==='enhance')return 'Turn on Enhanced Framing.'
+ if(target==='cam'&&lesson===remoteLesson)return 'Turn the room camera back on.'
+ if(target==='cameraSettings'&&lesson===remoteLesson)return 'Open the arrow beside Camera to restore IntelliFrame and recognition.'
  if(target==='cam'&&lesson===6)return 'Turn the room camera back on.'
  if(target==='frame')return 'Choose IntelliFrame.'
  if(target==='captions')return 'Turn on live captions to see the speakers.'
@@ -1016,9 +1031,9 @@ function task(){
     return '<div class="task complete"><span class="overline">'+I('CircleCheck')+'Scenario complete</span><h2>'+l.title+'</h2><div class="actions">'+button('back','Whiteboard','Presentation')+(lesson===7?button('review','Recap','','secondary'):button('restart','Replay','','secondary'))+'</div></div>'
  }
  const [a,title]=l.steps[idx],target=guideTarget(a)
- const side={cable:state.cable?'Disconnect HDMI':'Connect HDMI'}
+ const side={remote:'Remote view',cable:state.cable?'Disconnect HDMI':'Connect HDMI'}
  const inline=side[target]&&!menu
- const footer=inline?'<button class="primary extraStep" data-sim="'+target+'">'+I({cable:'Cable',profiles:'ScanFace',recap:'NotebookText'}[target])+side[target]+'</button>':''
+ const footer=inline?'<button class="primary extraStep" data-sim="'+target+'">'+I({remote:'Monitor',cable:'Cable',profiles:'ScanFace',recap:'NotebookText'}[target])+side[target]+'</button>':''
  return '<div class="task"><div class="heading"><span class="overline">Step '+(idx+1)+' of '+l.steps.length+'</span><div class="lessonBtns"><button data-action="restart" title="Restart scenario" aria-label="Restart scenario">'+I('RotateCcw')+'</button><button data-action="quit" title="End guidance and keep practicing">Practice freely</button></div></div>'+
  '<div class="stepbar">'+l.steps.map((a,i)=>'<span class="'+(i<=idx?'filled':'')+'"></span>').join('')+'</div><h2>'+title+'</h2><p>'+(hintText(target))+'</p>'+footer+'</div>'
 }
@@ -1027,7 +1042,7 @@ function roomTools(){
  kit.innerHTML=(!state.local&&!state.phone?'<button data-sim="cable">'+I('Cable')+(state.cable?'Disconnect HDMI':'Connect HDMI')+'</button>':'')+
  '<button data-sim="profiles">'+I('ScanFace')+'People & recognition</button>'+
  '<button data-sim="recap">'+I('NotebookText')+(state.joined||state.local?'Notes & transcript':'Recap')+'</button>'+
- (state.joined?button('remote','What others see','Video',''):'')+button('enlarge','Enlarge wall display','Maximize','')
+ (state.joined?button('remote','Remote view','Monitor',''):'')+button('enlarge','Enlarge wall display','Maximize','')
  const audio=$('#sampleSound')
  audio.innerHTML=I(sound.enabled?'Volume2':'VolumeX')
  audio.setAttribute('aria-pressed',String(sound.enabled))
@@ -1078,6 +1093,7 @@ function lineHTML(line){
  return line?'<article class="utter"><strong>'+line.name+'</strong><time>'+line.at+'</time><p>'+line.words+'</p></article>':''
 }
 function syncOutput(){
+ if(dialog.open)updateRemoteSpeaker(dialog,state)
  const out=$('#output'),s=state
  out.hidden=!s.joined&&!s.local
  if(!out.hidden){
@@ -1090,7 +1106,14 @@ function syncOutput(){
  if(dialog.open&&report&&report.dataset.live==='true')report.innerHTML=reportBody(s)
 }
 function preview(){
- modal('What others see','<div class="previewDemo">'+cameraFeed()+'</div><p>'+(state.camera?(state.frame?'Cloud IntelliFrame gives each person a tile. In a scheduled meeting, a name appears for an invited attendee with voice and face profiles when recognition is allowed.':state.activeSpeaker?'Active speaker framing follows the person speaking in the room.':'The room is shown as one camera feed. Use the arrow beside Camera to choose IntelliFrame.'):'The room camera is off. Remote video stays on the wall.')+'</p><p>'+ (state.mic?'The room microphone is on.':'The room microphone is muted.')+' These are generated stills.</p><div class="actions">'+button('profiles','People & recognition','ScanFace')+'</div>')
+ if(!state.joined)return
+ const guided=()=>lesson===remoteLesson&&!complete
+ const step=()=>guided()?lessons[lesson].steps[idx]:null
+ const advance=action=>{if(step()?.[0]===action)check(action)}
+ if(state.camera&&state.frame&&policies.face)advance('remote')
+ room.clear()
+ openRemote({dialog,state,faceName,recognition:policies.face,advance,
+   guidance:()=>guided()?{step:step(),index:idx+1,total:lessons[lesson].steps.length}:null})
 }
 function setProfile(i,feature){
  const profile=profiles[i]
@@ -1146,6 +1169,7 @@ function finish(action,save=true){
 function simulate(action){
  if(['idJoin','dial'].includes(action))return
  const expected=inLesson()?lessons[lesson].steps[idx]?.[0]:null
+ if(action==='remote')return preview()
  if(action==='profiles')return profileDialog()
  if(action==='recap')return review()
  if(complete){lesson='free';complete=false}
@@ -1164,7 +1188,7 @@ function simulate(action){
     s.danish=action==='danish';menu='';flash='';renderPractice();return
  }
  if(inLesson()&&!s.joined&&!s.local&&['join','meet','id','call','take','shareMenu'].includes(action)){
-    const path={0:'join',4:'id',7:'take',8:'meet'}[lesson]
+    const path={0:'join',4:'id',7:'take',8:'meet',[remoteLesson]:'join'}[lesson]
     if(action!==path){
       modal('Switch to free practice?', '<p>That opens a different activity. You can stay with this scenario or switch to free practice to try it.</p><div class="actions">'+button('close','Stay in scenario','','secondary')+'<button class="primary" data-detour="'+action+'">Try it freely</button></div>')
       return
@@ -1292,13 +1316,13 @@ function handle(d,b){
     if(dev==='video'&&state.joined)return preview()
     let id=dev
     const name=devices[id].title
-    const photo=id==='video'?assets.self:id==='display'?assets.front:id==='touch'?assets.table:assets.hero
+    const photo=id==='video'?assets.self:id==='display'?assets.front:assets.table
     modal(id==='video'?'Room camera view':name,'<div class="big-monitor zoom-'+id+'"><img alt="'+name+'" src="'+photo+'"></div>')
     break
  }
  case 'closeDevice':closeDevice();break
  case 'prevDevice':inspect(sequence[tour-1],tour-1);break
- case 'nextDevice':if(tour===3)begin(0);else inspect(sequence[tour+1],tour+1);break
+ case 'nextDevice':if(tour===sequence.length-1)begin(0);else inspect(sequence[tour+1],tour+1);break
  case 'deviceLesson':begin(devices[dev].lesson);break
  case 'free':lesson='free';complete=false;approach();break
  case 'profiles':profileDialog();break
